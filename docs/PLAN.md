@@ -1,6 +1,6 @@
 # Projektplan
 
-Stand: 11.11.2026
+Stand: 04.12.2026
 
 > **Wie diese Datei zu lesen ist:** Unten stehen die Abschnitte in der
 > Reihenfolge ihrer Entstehung, jeder datiert. Zum Einsteigen reicht dieser
@@ -59,7 +59,9 @@ Instrument: Akkorde ueber das Mikrofon (Stufe 2, Wochen).
 
 **Am 22.10. wieder aufgenommen, und zuerst geht es ans Instrument**: eine
 Testrunde mit dem iPad am Kawai und am akustischen Klavier, die Checkliste
-steht in `docs/TESTRUNDE.md`. Gelaufen ist sie noch nicht (Stand 10.11.).
+steht in `docs/TESTRUNDE.md`. Gelaufen ist sie noch nicht (Stand 04.12.).
+Seit dem 04.12. steht oben in der Checkliste eine Kurzfassung: zwanzig
+Minuten an einem Klavier, siehe den Abschnitt von dem Tag.
 Das Apple-Konto entfaellt vorerst, begruendet im Abschnitt vom 22.10.
 
 **Am 10.11. festgelegt, was "fertig" heisst**: beide Haende ueber das
@@ -2376,3 +2378,28 @@ geaendert; grep zeigt dieselben erlaubten Treffer.
 Am iPad ungeprueft, vor allem das Teilen-Menue mit zwei Dateien und wie viel
 Speicher Safari einer Seite laesst. Zwoelf Aufnahmen von je einer Minute sind
 rund 70 MB.
+
+## Eine Kurzfassung der Testrunde (04.12.2026)
+
+Die Testrunde ist seit dem 22.10. der naechste Schritt und seitdem nicht
+gelaufen. Eine Stunde an zwei Instrumenten ist ein Termin, der sich neben
+allem anderen nicht von selbst findet. Am Code haengt dabei nichts mehr:
+Schritt 6 wartet auf Aufnahmen eines echten Klaviers, und die gibt es nur von
+dort.
+
+Deshalb steht oben in `docs/TESTRUNDE.md` jetzt eine Kurzfassung von zwanzig
+Minuten an einem Klavier. Sie nimmt nur, was Schritt 6 braucht: die Tonleiter
+mit einer Hand (A1 bis A4), das Menuett mit beiden Haenden im Tempo-Modus (F1,
+F2) und Teil D, der gar kein Klavier braucht. Die Durchgaenge heissen wie in
+der vollen Runde, damit die Zahlen in dieselbe Tabelle passen.
+
+Bewusst weggelassen: B und C, weil sie pruefen, ob die App auf dem iPad rund
+laeuft, nicht was das Mikrofon hoert. E, weil es den Laptop am Kawai braucht.
+A5 und das zweite Instrument. Alles davon bleibt in der vollen Runde stehen.
+
+An der Messlatte vom 10.11. aendert das nichts. Gemessen wird weiterhin an
+beiden Instrumenten, nur nicht mehr in einem einzigen Termin.
+
+Neu ist nur eine Begruendung, die in der vollen Runde fehlte: warum jede
+Aufnahme sofort gesichert wird statt am Ende. Sie liegen bis zum Teilen nur im
+Speicher der Seite, und ein Neuladen durch Safari nimmt alle auf einmal mit.

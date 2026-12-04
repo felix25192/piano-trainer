@@ -370,7 +370,9 @@ microphone, plus a bar loop and a tempo mode in which a mistake does not stop
 the music. The order of work, and the numbers that decide when two hands count
 as working, are in `docs/PLAN.md` under that date — fixed before the first
 measurement at an instrument, so that the target cannot drift to wherever the
-results land. The test round (`docs/TESTRUNDE.md`) has not run yet. MIDI is
+results land. The test round (`docs/TESTRUNDE.md`) has not run yet; since
+04.12.2026 a twenty-minute short version at one piano sits at its top, with
+only what step 6 needs. MIDI is
 connected, step 2 of that order, but has never met the Kawai. Steps 3 to 5
 — the clean-up, the loop, the tempo mode — are done; left are the test round
 and both hands through the microphone.

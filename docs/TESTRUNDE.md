@@ -1,7 +1,7 @@
 # Testrunde am Klavier, mit dem iPad
 
 Stand: 22.10.2026, Teil E ergaenzt am 10.11.2026, Mitschnitt und Teil F am
-11.11.2026. Eine Runde, etwa eine Stunde, an beiden Instrumenten. Was sie klaeren soll, steht in `PLAN.md` unter
+11.11.2026, die Kurzfassung am 04.12.2026. Eine Runde, etwa eine Stunde, an beiden Instrumenten. Was sie klaeren soll, steht in `PLAN.md` unter
 den Abschnitten vom 22.10. und vom 10.11.2026.
 
 Gezaehlt wird, nicht beurteilt: "11 von 15" hilft, "ging so" nicht. Den Rest
@@ -10,6 +10,94 @@ Mikrofon hoert, zusammen mit jedem Anschlag, den sie bemerkt hat, und was sie
 in dem Moment erwartet hat. Screenshots sind damit nicht mehr noetig. Aus den
 Aufnahmen kann ich danach jeden Anschlag am Pruefstand nachspielen, und sie
 sind das erste echte Material fuer die zwei Haende.
+
+## Kurzfassung: 20 Minuten an einem Klavier
+
+Die volle Runde weiter unten braucht eine Stunde an zwei Instrumenten. Diese
+Fassung nimmt nur, was der letzte Schritt braucht, die beiden Haende ueber das
+Mikrofon: Aufnahmen eines echten Klaviers, erst mit einer Hand, dann mit
+beiden. Was sie weglaesst, steht an ihrem Ende. Die Durchgaenge heissen wie in
+der vollen Runde (D, A1 bis A4, F1, F2), damit die Zahlen spaeter in dieselbe
+Tabelle passen.
+
+**Welches Klavier:** das, an dem du am meisten uebst. Im Zweifel das
+akustische, denn dort ist das Mikrofon der einzige Weg. Am Kawai gibt es noch
+MIDI.
+
+### Vorher, irgendwo (2 Minuten, ohne Klavier)
+
+- [ ] **D:** Stromsparmodus aus (Einstellungen → Batterie). In Safari
+      <https://felix25192.github.io/piano-trainer/model-test.html> oeffnen,
+      **Messung starten**, etwa eine Minute warten, die Seite offen und das
+      iPad wach lassen. **Ergebnis kopieren** und in den Chat einfuegen.
+
+### Am Klavier vorbereiten (3 Minuten)
+
+- [ ] iPadOS-Version notieren (Einstellungen → Allgemein → Info).
+- [ ] In Safari <https://felix25192.github.io/piano-trainer/> oeffnen und
+      einmal neu laden.
+- [ ] Zahnrad → **Anschlagsprotokoll** an, darunter **Mitschnitt fuer die
+      Testrunde** an.
+- [ ] In der Dateien-App einen Ordner "Testrunde" anlegen.
+- [ ] iPad aufs Notenpult. Am Kawai: kein Kopfhoerer, Lautstaerke etwa in der
+      Mitte.
+
+**Nach jedem Durchgang dasselbe:** Mikrofon aus, bei "Mitschnitt fertig" auf
+**Teilen** → **In Dateien sichern** → Ordner "Testrunde". Sofort sichern,
+nicht sammeln: Laedt Safari die Seite neu, sind ungesicherte Aufnahmen weg.
+Durchgang und Uhrzeit kurz notieren, etwa "A2 10:32".
+
+### Eine Hand, Tonleiter (8 Minuten)
+
+Startseite → Tonleitern & Uebungen → Tonleiter, C-Dur, 1 Oktave, Parallel.
+Oben auf den Knopf **beide Haende** tippen, bis **rechte Hand** dasteht. Dann
+je Durchgang: unten **Mikrofon** an, spielen, Mikrofon aus, sichern.
+
+Gezaehlt wird, wie viele der 15 Toene die Markierung weiterschieben.
+
+| # | Durchgang | weiter |
+|---|---|---|
+| A1 | Rechte Hand, auf und ab, langsam und deutlich getrennt, ohne Pedal | _ von 15 |
+| A2 | Wie A1, aber gebunden im normalen Tempo | _ von 15 |
+| A3 | Wie A2, mit der **linken Hand** (oben einmal tippen) | _ von 15 |
+| A4 | Wie A2, aber mit gedruecktem Pedal | _ von 15 |
+
+Am Pruefstand schaffen A1 bis A3 fast alles und A4 etwa die Haelfte. Liegt A1
+am Klavier weit darunter, ist das der wichtigste Befund.
+
+### Beide Haende, Menuett (6 Minuten)
+
+Stuecke → Bach, Menuett G-Dur. Oben tippen, bis **beide Haende** dasteht.
+Takt → **↻ Schleife waehlen** → Takt 1, dann Takt 8. Zahnrad → **Tempo beim
+Spielen im Tempo** auf 50.
+
+- [ ] **F1:** Mikrofon an, dann **Tempo 50**: einzaehlen lassen, die acht
+      Takte durchspielen, so gut es geht. Mikrofon aus, sichern.
+- [ ] **F2:** Dasselbe **mit Pedal**, wie du es spielen wuerdest.
+
+Der Hinweis, das Mikrofon hoere nur eine Hand, und die Zeichen nach dem
+Durchlauf sind hier egal. Es geht nur um die Aufnahme, und die liegt dank des
+Tempo-Modus genau neben den Noten.
+
+### Zurueckmelden (1 Minute)
+
+In den Chat: das Ergebnis aus D, die vier Zahlen aus A, welches Klavier, die
+iPadOS-Version und die Liste "Durchgang, Uhrzeit". Die Aufnahmen spaeter auf
+den Laptop nach `lab/local/testrunde/`, wie unter "Zurueckmelden" am Ende
+dieser Datei beschrieben.
+
+### Was die Kurzfassung weglaesst
+
+- **B und C:** ob Ton und Mikrofon auf dem iPad sauber zusammenspielen und ob
+  die App vom Home-Bildschirm laeuft. Gehoert zu "fertig", aber nicht zum Bau
+  der zwei Haende.
+- **E:** MIDI am Kawai. Braucht den Laptop am Instrument.
+- **A5 und das zweite Klavier.** Die Messlatte vom 10.11. gilt an beiden
+  Instrumenten. Das zweite kommt also noch, nur nicht in diesem Termin.
+
+---
+
+Ab hier die volle Runde.
 
 ## Vorbereitung
 
