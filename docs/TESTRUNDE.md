@@ -1,7 +1,7 @@
 # Testrunde am Klavier, mit dem iPad
 
 Stand: 22.10.2026, Teil E ergaenzt am 10.11.2026, Mitschnitt und Teil F am
-11.11.2026, die Kurzfassung am 04.12.2026. Eine Runde, etwa eine Stunde, an beiden Instrumenten. Was sie klaeren soll, steht in `PLAN.md` unter
+11.11.2026, die Kurzfassung am 04.12.2026, Teil F ohne Menuett am 10.12.2026. Eine Runde, etwa eine Stunde, an beiden Instrumenten. Was sie klaeren soll, steht in `PLAN.md` unter
 den Abschnitten vom 22.10. und vom 10.11.2026.
 
 Gezaehlt wird, nicht beurteilt: "11 von 15" hilft, "ging so" nicht. Den Rest
@@ -65,19 +65,32 @@ Gezaehlt wird, wie viele der 15 Toene die Markierung weiterschieben.
 Am Pruefstand schaffen A1 bis A3 fast alles und A4 etwa die Haelfte. Liegt A1
 am Klavier weit darunter, ist das der wichtigste Befund.
 
-### Beide Haende, Menuett (6 Minuten)
+### Beide Haende (6 Minuten)
 
-Stuecke → Bach, Menuett G-Dur. Oben tippen, bis **beide Haende** dasteht.
-Takt → **↻ Schleife waehlen** → Takt 1, dann Takt 8. Zahnrad → **Tempo beim
-Spielen im Tempo** auf 50.
+Gespielt wird nur, was du schon kannst. Gebraucht wird ein echtes Klavier,
+das zwei Haende zugleich spielt, nicht ein neues Stueck.
 
-- [ ] **F1:** Mikrofon an, dann **Tempo 50**: einzaehlen lassen, die acht
-      Takte durchspielen, so gut es geht. Mikrofon aus, sichern.
-- [ ] **F2:** Dasselbe **mit Pedal**, wie du es spielen wuerdest.
+- [ ] **F1, Tonleiter in Gegenbewegung, ohne Pedal.** Tonleitern &
+      Uebungen → Tonleiter, C-Dur, 1 Oktave, **Gegenbewegung**. Oben
+      **beide Haende**. Zahnrad → **Tempo beim Spielen im Tempo** auf 50.
+      Mikrofon an, dann **Tempo 50**: einzaehlen lassen, auf und ab. Mikrofon
+      aus, sichern. Beide Daumen beginnen auf dem C, danach liegen zwischen
+      den Haenden Terz, Quinte, Septime und so fort bis zur Doppeloktave:
+      viele verschiedene Zweiklaenge. Die Doppeloktave am Ende ist der Fall,
+      bei dem die Modelle bisher nicht sagen koennen, ob der obere Ton
+      gespielt wurde.
+- [ ] **F2, Mondscheinsonate mit Pedal.** Stuecke → Beethoven —
+      Mondscheinsonate, 1. Satz. Oben **beide Haende**. Takt → **↻ Schleife waehlen**
+      → Takt 1, dann Takt 9. Mikrofon an, die Takte mit Pedal spielen, wie du
+      sie immer spielst. Der Tempo-Modus ist hier Kuer: Passt das Tempo im
+      Zahnrad zu deinem (der Satz zaehlt in Halben, also zwei Schlaege je
+      Takt), dann mit **Tempo** einzaehlen lassen. Sonst einfach frei
+      spielen und "frei" dazuschreiben. Mikrofon aus, sichern.
 
 Der Hinweis, das Mikrofon hoere nur eine Hand, und die Zeichen nach dem
-Durchlauf sind hier egal. Es geht nur um die Aufnahme, und die liegt dank des
-Tempo-Modus genau neben den Noten.
+Durchlauf sind hier egal. Es geht nur um die Aufnahme. Im Tempo-Modus liegt
+sie genau neben den Noten, frei gespielt suche ich die Anschlaege hinterher
+selbst.
 
 ### Zurueckmelden (1 Minute)
 
@@ -236,12 +249,14 @@ Wenn noch Zeit ist, an beiden Instrumenten. Der Tempo-Modus laeuft weiter,
 auch wenn das Mikrofon die Akkorde nicht versteht, und legt die Aufnahme so
 genau neben die Noten.
 
-- [ ] Mitschnitt an. Stuecke → Bach, Menuett G-Dur, **beide Haende**. Takt →
-      Schleife Takt 1 bis 8. Zahnrad → Tempo beim Spielen im Tempo auf 50.
-- [ ] Mikrofon an, dann **Tempo 50**: einzaehlen lassen, die acht Takte
-      durchspielen, so gut es geht. Die Zeichen danach sind egal, das
-      Mikrofon hoert ja nur eine Hand. Mikrofon aus, Mitschnitt sichern.
-- [ ] Dasselbe einmal **mit Pedal**, wie du es spielen wuerdest.
+Dieselben zwei Durchgaenge wie in der Kurzfassung, F1 und F2: die C-Dur-
+Tonleiter in Gegenbewegung im Tempo 50 ohne Pedal, dann die Mondscheinsonate,
+Takt 1 bis 9, mit Pedal. Mitschnitt an, je Durchgang Mikrofon an und aus,
+sichern. Die Zeichen danach sind egal, das Mikrofon hoert ja nur eine Hand.
+
+Bis zum 10.12.2026 stand hier das Menuett. Es ist nur dann ein guter Test,
+wenn man es spielen kann, und gebraucht wird nur zweierlei: zwei Haende
+zugleich an einem echten Klavier, und dazu bekannte Noten.
 
 ## Zurueckmelden
 

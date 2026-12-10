@@ -2403,3 +2403,40 @@ beiden Instrumenten, nur nicht mehr in einem einzigen Termin.
 Neu ist nur eine Begruendung, die in der vollen Runde fehlte: warum jede
 Aufnahme sofort gesichert wird statt am Ende. Sie liegen bis zum Teilen nur im
 Speicher der Seite, und ein Neuladen durch Safari nimmt alle auf einmal mit.
+
+## OrbKord angesehen, und Teil F ohne Menuett (10.12.2026)
+
+Felix hat OrbKord gefunden (orbkord.net), eine Akkord-App, die Klavier ueber
+das Mikrofon live mitschreibt, also scheinbar genau das, was uns fehlt.
+Angesehen, mit diesem Befund:
+
+- **Das Live-Hoeren gibt es nur in der Desktop-App**, fuer Mac, Windows und
+  Linux. Die Seite sagt selbst, das koenne der Browser nicht. Ein Ton
+  erscheint etwa 0,1 s, nachdem er klingt, mit einem eigenen Modell, das
+  nicht genannt wird. Die Web-Version hoert nicht live, sie schickt
+  Aufnahmen an gemietete GPU-Server. Ihr Code kommt erst nach dem Login.
+- **Die Aufgabe ist eine andere.** OrbKord schreibt mit, was klingt, und ein
+  falscher Ton ist dort ein Schoenheitsfehler. Hier waere er eine Luege. Wir
+  wissen dafuer, was kommen soll.
+- **Die Huerde, die OrbKord umgeht, ist unsere:** Safari auf dem iPad statt
+  eines vollen Rechners. Am Pruefstand sind wir so weit wie noetig (437 und
+  410 von 460, kein Halbton durchgelassen, Abschnitte vom 22.10.). Es fehlen
+  ein echtes Klavier, die Rechenzeit auf dem iPad und die Oktaven.
+
+Ein dritter Kandidat ist dabei aufgefallen: **Onsets and Frames** von
+Magenta, nur fuer Klavier, in der Fassung mit einseitigem LSTM fuer den
+Browser. Der Code steht unter Apache 2.0, fuer die Gewichte ist keine eigene
+Lizenz genannt. 15,6 Millionen Gewichte laut ihrem Manifest, rund 63 MB,
+gegen 900 KB bei Basic Pitch. Noch nicht am Pruefstand.
+
+**Beschlossen: erst die Kurzfassung der Testrunde, dann der Entwurf** fuer
+ein Hoerbild (eine Klaviatur, die zeigt, was das Mikrofon hoert) und die
+zwei Haende. Die Reihenfolge vom 10.11. bleibt also.
+
+Dabei fiel ein Fehler in der Testrunde auf: Teil F verlangte das Menuett mit
+beiden Haenden, und das kann Felix nicht spielen. Gebraucht wird aber nur
+ein echtes Klavier mit zwei Haenden zugleich und bekannte Noten. F1 ist
+jetzt die C-Dur-Tonleiter in Gegenbewegung im Tempo 50, ohne Pedal: viele
+verschiedene Zweiklaenge, am Ende die Doppeloktave. F2 ist die
+Mondscheinsonate, Takt 1 bis 9, mit Pedal. Die kann Felix auswendig, und sie
+ist der schwerste Fall: gebrochene Akkorde ueber Oktaven im Bass, Pedal unten.
