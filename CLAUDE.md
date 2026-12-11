@@ -400,7 +400,14 @@ and both hands through the microphone.
   was played cannot be told at all: to any model that does not know the
   instrument, it is the lower note's overtone. Onsets and Velocities is much
   better at chords over a bass but is GPL-3.0 — in the app only if the app
-  goes GPL, which is undecided. Neither has heard a real piano. Basic Pitch
+  goes GPL, which is undecided. Basic Pitch has since heard one hand at a
+  real piano (11.12.2026, the recordings of part A of the test round): it
+  accepted all 77 strikes, the ones the loop gave up on included — the soft
+  thumb F in legato, the scale with the pedal down — and waved no semitone
+  and no octave through. Its input level hardly matters to it. But it was
+  asked at strike times taken from the known scale, and the loop that would
+  trigger it in the app never noticed that F; what triggers it is now the
+  open question, see `docs/PLAN.md`. Two hands are untested. Basic Pitch
   is timed on the iPad (11.12.2026): 24 ms a strike over WebGPU, exact, the
   page blocked at most 9 ms, so about 275 ms from strike to answer. WebGL and
   WebAssembly report "WEICHT AB" there, both by the same ±0.564, which looks
@@ -412,7 +419,9 @@ and both hands through the microphone.
   `MIC_GAIN` in `core/hearing.ts` now raises the microphone by 32 before the
   loop looks at it; that recording then gives 15 of 15 strikes and 13 named,
   all correctly. A fixed factor fits one device, distance and room — its
-  comment says where it breaks. The rest of the round, written out in
+  comment says where it breaks. Raised that far, the knock that comes with
+  starting to listen counted as a strike, so the loop passes nothing on for
+  its first quarter second (`DEAF_AT_START`). The rest of the round, written out in
   `docs/TESTRUNDE.md`, is still to come.
 
   The detector is measured against recordings. Against the thirty recordings it gets

@@ -2550,3 +2550,144 @@ fünfzehn. Das ist das Problem der zwei Haende, Schritt 6.
 **Neu durch die Verstaerkung: der Finger auf dem Knopf.** Jede Sitzung beginnt
 mit einem Anschlag bei 0,14 s, dem Antippen des Mikrofon-Knopfs. In A1 wurde
 er als Fis1 benannt und als falsch markiert, bevor ein Ton gespielt war.
+
+## Der Finger auf dem Knopf, abgestellt (11.12.2026)
+
+Die ersten Sekunden aller fuenf Aufnahmen nachgemessen. Das Mikrofon liefert
+nach dem ersten Bild 40 bis 60 ms lang nur Nullen, dann kommt in jeder
+Aufnahme ein kurzer, tiefer Stoss, zwischen 0,10 und 0,21 s. Ob das der Finger
+auf dem Knopf ist oder das Mikrofon, das anlaeuft, trennen die Aufnahmen
+nicht. Mit `MIC_GAIN` kam er zweimal ueber die Schwelle: um 14:36 als
+Anschlag ohne Ton, in A1 als Fis1. Der frueheste echte Ton kam 1,22 s nach
+dem ersten Bild, in A3.
+
+`Hearing` gibt deshalb in den ersten 0,25 s nach dem ersten Bild keinen
+Anschlag weiter, und ebenso nach `reset()`. Gemessen wird ab dem eigenen
+ersten Bild, nicht ab der Null des Aufrufers. Der Anschlagsdetektor sieht den
+Stoss weiterhin und richtet seinen Hintergrund danach, alles danach hoert die
+Schleife also wie vorher.
+
+Geprueft an den fuenf Aufnahmen, jede bei zehn verschiedenen Bildphasen
+nachgespielt, weil die App ihre Bilder nicht genau alle 10 ms nimmt. Vorher
+kam der Stoss um 14:36 bei allen zehn Phasen, in A1 bei drei. Nachher bei
+keiner, und alles ab 1 s ist zeichengleich. `onset-lab.html` liefert exakt
+die alten Zahlen.
+
+Die Grenze: Startet ein Geraet sein Mikrofon spaeter, wandert der Stoss mit,
+und eine Viertelsekunde reicht nicht mehr.
+
+Drei alte Tests schlugen bei 0,1 und 0,2 s an und lagen damit in der tauben
+Zeit. Ihr Ton liegt jetzt bei 0,3 s, sonst ist an ihnen nichts geaendert.
+4 neue Tests, 365 insgesamt.
+
+## Basic Pitch am echten Klavier: es hoert, was die Schleife verpasst (11.12.2026)
+
+Die Frage: Hoert Basic Pitch die Anschlaege, an denen die einstimmige
+Schleife in Teil A gescheitert ist? Das leise Daumen-F neben dem klingenden E
+in A2, die Tonleiter mit Pedal in A4, die beiden F um 14:36. Dazu A1 und A3
+zur Gegenprobe. Dieselben Aufnahmen, das iPad auf dem Notenpult, gerechnet am
+Laptop.
+
+### Wann angeschlagen wurde, aus dem Klang
+
+Das Protokoll kennt nur die Anschlaege, die die Schleife bemerkt hat, und das
+F in A2 gehoert nicht dazu. Deshalb ist die bekannte Tonfolge auf den Klang
+gelegt: jeder Ton dort, wo seine eigenen Teiltoene am staerksten ansteigen,
+in der gespielten Reihenfolge. Wo die Schleife einen Anschlag bemerkt hat,
+liegt er 0 bis 37 ms nach dieser Zeit, also wie erwartet kurz danach. Das F
+in A2 liegt bei 2,39 s, sein Anstieg ist so deutlich wie bei den anderen
+Toenen. Um 14:36 sind es 17 Toene, weil Felix das F zweimal wiederholt hat,
+als die App haengen blieb.
+
+### Gefragt wie am Pruefstand
+
+Wie in `chord-lab.html` vom 22.10.: einmal je Anschlag, ein Fenster je
+Aufruf, das Fenster endet 250 ms nach dem Anschlag. Die ehrlichere Regel D:
+der erwartete Ton angeschlagen (ab 0,5) und klingend, sonst nichts Neues
+klingend. Oktave, Duodezime und Doppeloktave darueber gelten nicht als fremd.
+Was vorher klang, darf weiterklingen: im Legato der Ton davor, mit Pedal alle
+davor. WebGL rechnet dabei exakt wie der Prozessor, an drei Anschlaegen
+gegengeprueft.
+
+Mit `MIC_GAIN`, "klingt" ab 0,5:
+
+| | Schleife, Teil A | Basic Pitch |
+|---|---|---|
+| A1 rechts, getrennt | 15/15 | 15/15 |
+| A2 rechts, gebunden | 3, dann haengt es am F | **15/15** |
+| A3 links, gebunden | 15/15 | 15/15 |
+| A4 rechts, gebunden, Pedal | 2, dann haengt es am E | **15/15** |
+| 14:36 rechts, gebunden | beide F verpasst | **17/17** |
+| um einen Halbton daneben, durchgewinkt | | 0/154 |
+| um eine Oktave daneben | | 0/154 |
+| anderer Ton vergessen | | 1/154 |
+
+Die Werte liegen weit auseinander. Der gespielte Ton: angeschlagen 0,81 bis
+0,96, klingt 0,68 bis 0,90. Ein Halbton daneben, sofern nicht eben gespielt:
+angeschlagen hoechstens 0,46, klingt hoechstens 0,21. Das F in A2 kommt auf
+0,81 und 0,70, waehrend das E darunter noch mit 0,66 klingt.
+
+Der eine durchgewinkte Fall liegt in A4. Unter dem Pedal klingt das C4 vom
+Anfang am F noch mit 0,53 und 0,52 nach. Haette die App F und C zusammen
+erwartet, haette sie das F allein angenommen. Mit "klingt" ab 0,6 ist der
+Fall weg, und kein Ton geht verloren. Nicht pruefbar, wie bei Regel D
+angekuendigt: bei C3 links klingt die Oktave C4 mit 0,58, ob sie gespielt
+wurde, sieht die Regel nicht.
+
+### Der Pegel ist dem Modell fast gleich
+
+Roh, mal 8, mal 32, mal 128: bei "klingt" ab 0,5 jedes Mal 77 von 77, und
+nie ein Halbton oder eine Oktave durchgewinkt. Roh faellt sogar der eine
+vergessene Ton weg. Basic Pitch braucht `MIC_GAIN` also nicht, es gleicht den
+Pegel offenbar selbst aus. Die Schwellen der Schleife dagegen haengen daran.
+
+### Die Wartezeit
+
+Mit `MIC_GAIN`, "klingt" ab 0,5: nach 80 ms 73 von 77, nach 120 ms 77 von 77
+und nichts durchgewinkt, nach 180 und 250 ms 77 von 77 und jeweils derselbe Fall
+unter Pedal. Bei einer Hand reichen hier also 120 ms. Am Pruefstand war es
+bei Akkorden umgekehrt: dort nahm Basic Pitch nach 120 ms deutlich weniger an
+als nach 250. Ueber die Wartezeit entscheiden die Akkorde, also F1 und F2.
+
+### Was das Pedal kostet
+
+Unter dem Pedal muss die App wissen, was noch klingen darf. Duerfte nur der
+Ton davor weiterklingen, naehme Basic Pitch in A4 12 von 15 an (ab 0,6: 14).
+Duerfte nichts weiterklingen, 5 von 15 (ab 0,6: 14). "Alles seit Beginn"
+ist grosszuegig: ein Ton zu viel, der vorher schon gespielt wurde, fiele
+nicht auf.
+
+### Die offene Stelle ist jetzt der Zeitpunkt
+
+Alles oben setzt voraus, dass Basic Pitch zum richtigen Zeitpunkt gefragt
+wird. In der App sagt den die Schleife, und die hat das F in A2 nie bemerkt.
+Mit ihr als Ausloeser hinge A2 weiter am F. Zwei Wege:
+
+- **Der Ausloeser wird empfindlicher**, und Basic Pitch sortiert aus, was
+  kein Ton war. Ein Fehlalarm kostet dann nur eine Rechnung, denn ohne neuen
+  Anschlag ist der erwartete Ton nicht "angeschlagen". Ungemessen.
+- **Basic Pitch findet die Anschlaege selbst.** Ein Fenster alle 100 ms, und
+  jeder Moment einmal beurteilt, 250 ms nachdem er klang. So gefunden: 77 von
+  77, jeder auf 40 ms genau. Dazu 69 Einsaetze, die niemand gespielt hat: 40
+  davon Oktave, Duodezime oder Doppeloktave des eben gespielten Tons, 6 fruehere
+  Toene unter Pedal, 11 vor dem ersten Ton und 12 andere. Als fremd zaehlt
+  nach Regel D davon genau einer: ein tiefes F1 in A2, ein Klopfen eine halbe
+  Sekunde vor dem ersten Ton. Die Kosten auf dem iPad: 24 ms alle 100 ms.
+
+### Was das fuer Schritt 6 heisst
+
+**Basic Pitch hoert eine Hand am echten Klavier**, auch dort, wo die
+einstimmige Schleife aufgibt: im Halbtonschritt gebunden, mit leisem Daumen
+und mit Pedal. Kein Ton wurde dabei falsch angenommen. Das ist der erste
+Befund an einem echten Instrument; am 22.10. hatte keines der Modelle eines
+gehoert.
+
+Die Grenzen sind eng. 77 Anschlaege, ein Klavier, ein Spieler, eine Hand,
+nur weisse Tasten. Die Regel und ihre Schwellen stammen vom Pruefstand, die
+Anschlagszeiten aus der bekannten Tonfolge. Ob es zwei Haende hoert, sagen
+erst F1 und F2. Die naechsten Fragen: dieselbe Rechnung an F1 und F2, und
+welcher Ausloeser.
+
+Die Seite dazu liegt in `lab/local/testrunde/`, weil sie die Aufnahmen
+braucht: `basic-pitch.html`, `scan.js` und unter `tools/` die Rechnungen fuer
+Node.
