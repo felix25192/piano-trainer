@@ -2511,3 +2511,42 @@ noch zu pruefen. Die richtige Loesung bleibt die zweite: Schwellen, die der
 Stille des Raums folgen. Dann ist egal, wie laut ein Mikrofon eingestellt ist.
 
 7 neue Tests, 361 insgesamt.
+
+## Teil A am echten Klavier, mit Verstaerkung (11.12.2026)
+
+Vier Durchgaenge am akustischen Klavier, das iPad auf dem Notenpult, mit
+`MIC_GAIN = 32`. Die Dateien liegen in `lab/local/testrunde/A1` bis `A4`.
+
+| | Durchgang | richtig beim ersten Anschlag |
+|---|---|---|
+| A1 | rechts, getrennt | **15 von 15** |
+| A2 | rechts, gebunden | 3, dann haengt es am F |
+| A3 | links, gebunden | **15 von 15** |
+| A4 | rechts, gebunden, Pedal | 2, dann haengt es am E |
+
+**Das Mikrofon hoert eine Hand an einem echten Klavier**, getrennt wie
+gebunden und in beiden Haenden. Kein einziger Ton wurde dabei falsch benannt.
+
+**A2: das F wird gar nicht als Anschlag bemerkt.** Das F kommt rund 8 dB
+leiser als das E davor, und das E klingt noch, als das F schon anschlaegt.
+Ein Halbton daneben bringt kaum neue Teiltoene ins Spektrum. Der Anstieg
+erreicht am F genau 2,0, die Schwelle der Spektrumregel; bei den anderen
+gebundenen Schritten lag er zwischen 2,8 und 3,6. Alles danach zaehlt als
+falsch, weil die App noch auf das F wartet. Das sind Folgefehler.
+
+Dasselbe F scheiterte schon um 14:36 zweimal, leise angeschlagen, mit einem
+tiefen Klopfen um 140 Hz fast so laut wie der Ton. In C-Dur spielt die
+rechte Hand das F mit dem Daumen, direkt am Untersatz. Der leise Daumen ist
+das Muster in allen drei Faellen.
+
+Eine Luecke im Pruefstand: `onset-lab.html` misst gebundene Paare im Abstand
+der Aufnahmen, also kleine Terzen. Ein gebundener Halbton kam dort nie vor.
+
+**A4: mit Pedal ab dem dritten Ton nichts mehr.** Bekannt und erwartet: mit
+Pedal ist jedes Fenster ein Akkord, und die einstimmige Erkennung kann das
+nicht. Der Pruefstand versprach etwa die Haelfte, am Klavier sind es zwei von
+fünfzehn. Das ist das Problem der zwei Haende, Schritt 6.
+
+**Neu durch die Verstaerkung: der Finger auf dem Knopf.** Jede Sitzung beginnt
+mit einem Anschlag bei 0,14 s, dem Antippen des Mikrofon-Knopfs. In A1 wurde
+er als Fis1 benannt und als falsch markiert, bevor ein Ton gespielt war.
