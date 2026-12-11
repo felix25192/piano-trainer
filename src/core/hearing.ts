@@ -156,6 +156,28 @@ const MAX_CENTS = 35;
  */
 export const MIC_GAIN = 32;
 
+/**
+ * How long after the first look no strike counts, in seconds.
+ *
+ * Every listening session on the iPad on 11.12.2026 began the same way: the
+ * microphone delivered nothing but zeros for the first 40 to 60 ms after the
+ * first look, then a short low knock followed, 0.10 to 0.21 s after it — the
+ * finger on the button, or the microphone coming up; the recordings cannot
+ * tell the two apart. Raised by `MIC_GAIN`, it crossed the onset floor in two
+ * of the five takes and counted as a strike: once without a pitch, once named
+ * F sharp 1 and marked wrong before a key had been touched.
+ *
+ * A quarter of a second covers the latest of the five with 40 ms to spare.
+ * The earliest real note in them came 1.22 s after the first look, and a
+ * player has to get a hand from the screen to the keys first. If a device
+ * starts its stream later, the knock moves with it and this is too short.
+ *
+ * The strike is still noticed, only not passed on: the onset detector takes
+ * the knock as its last strike and its level as the background, exactly as
+ * before, so everything after this moment is heard as it would have been.
+ */
+const DEAF_AT_START = 0.25;
+
 export interface HearingOptions extends OnsetOptions {
   /** What the samples are multiplied by first — `MIC_GAIN` for the microphone. */
   gain?: number;
@@ -198,6 +220,8 @@ export class Hearing {
   /** The last few spectra, oldest first, to compare the newest against. */
   private spectra: Float32Array[] = [];
   private pending: Pending | null = null;
+  /** When the first look since starting or starting over was, in the caller's seconds. */
+  private firstLook: number | null = null;
   private readonly gain: number;
   /** Where the raised samples go, so that the caller's stay as they were. */
   private raised = new Float32Array(0);
@@ -227,7 +251,9 @@ export class Hearing {
     this.spectra.push(spectrum);
     if (this.spectra.length > FLUX_LAG) this.spectra.shift();
 
-    const strike = this.onsets.feed(level, at, flux);
+    this.firstLook ??= at;
+    const noticed = this.onsets.feed(level, at, flux);
+    const strike = at - this.firstLook >= DEAF_AT_START ? noticed : null;
 
     /*
      * A question falls due once the new note has the window to itself — or
@@ -263,6 +289,7 @@ export class Hearing {
     this.onsets.reset();
     this.spectra = [];
     this.pending = null;
+    this.firstLook = null;
   }
 
   private answer(pending: Pending, samples: Float32Array, at: number): Heard {

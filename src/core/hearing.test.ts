@@ -42,8 +42,15 @@ function play(strikes: Strike[], seconds: number): Float32Array {
   return out;
 }
 
-/** What an analyser hands over every 10 ms — the newest WINDOW samples — through the loop. */
-function listen(signal: Float32Array, hearing = new Hearing(RATE)): Heard[] {
+/**
+ * What an analyser hands over every 10 ms — the newest WINDOW samples — through
+ * the loop. `clock` is where the caller's seconds stand when the signal begins.
+ *
+ * Notes are struck from 0.3 s on. The loop is deaf for its first quarter
+ * second — see "the first moments of listening" — and three tests that struck
+ * at 0.1 and 0.2 s were moved here when that came in, not changed otherwise.
+ */
+function listen(signal: Float32Array, hearing = new Hearing(RATE), clock = 0): Heard[] {
   const window = new Float32Array(WINDOW);
   const heard: Heard[] = [];
   for (let t = 0.0037; t < signal.length / RATE; t += FRAME) {
@@ -52,7 +59,7 @@ function listen(signal: Float32Array, hearing = new Hearing(RATE)): Heard[] {
       const j = end - WINDOW + i;
       window[i] = j >= 0 && j < signal.length ? signal[j] : 0;
     }
-    const h = hearing.feed(window, t);
+    const h = hearing.feed(window, clock + t);
     if (h) heard.push(h);
   }
   return heard;
@@ -80,7 +87,7 @@ describe("a note out of silence", () => {
   });
 
   it("dies away as one strike, not as several", () => {
-    const heard = listen(play([{ midi: 57, at: 0.2 }], 3));
+    const heard = listen(play([{ midi: 57, at: 0.3 }], 3));
     expect(heard).toHaveLength(1);
   });
 
@@ -192,7 +199,7 @@ describe("a microphone far from the strings", () => {
    * arrives many times louder than anything the loop was tuned on.
    */
   it("still hears a note struck right at the microphone as one strike", () => {
-    const loud = play([{ midi: 57, at: 0.2 }], 3);
+    const loud = play([{ midi: 57, at: 0.3 }], 3);
     expect(named(listen(loud, withGain()))).toEqual([57]);
   });
 
@@ -222,10 +229,40 @@ describe("a microphone far from the strings", () => {
   });
 });
 
+describe("the first moments of listening", () => {
+  /*
+   * On 11.12.2026 every listening session on the iPad began with a short low
+   * knock, 0.10 to 0.21 s after the first look — the finger on the button, or
+   * the microphone coming up. In two of five takes it counted as a strike; in
+   * one it was named F sharp 1 and marked wrong before a key was touched.
+   * This is that knock: low, and gone after 30 ms.
+   */
+  const knock = { midi: 30, at: 0.12, until: 0.15 };
+
+  it("does not count the knock that comes with starting", () => {
+    expect(listen(play([knock], 1.5))).toEqual([]);
+  });
+
+  it("hears the first note once the moment has passed", () => {
+    expect(named(listen(play([knock, { midi: 69, at: 0.35 }], 1.5)))).toEqual([69]);
+  });
+
+  it("counts the moment from its own first look, not from the caller's zero", () => {
+    expect(listen(play([knock], 1.5), new Hearing(RATE), 1000)).toEqual([]);
+  });
+
+  it("is deaf again for a moment after starting over", () => {
+    const hearing = new Hearing(RATE);
+    listen(new Float32Array(RATE), hearing);
+    hearing.reset();
+    expect(listen(play([knock], 1.5), hearing, 5)).toEqual([]);
+  });
+});
+
 describe("starting over", () => {
   it("forgets a question still waiting", () => {
     const hearing = new Hearing(RATE);
-    const signal = play([{ midi: 69, at: 0.1 }], 0.16);
+    const signal = play([{ midi: 69, at: 0.3 }], 0.36);
     expect(listen(signal, hearing)).toEqual([]);
 
     hearing.reset();
