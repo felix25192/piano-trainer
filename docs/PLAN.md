@@ -2691,3 +2691,104 @@ welcher Ausloeser.
 Die Seite dazu liegt in `lab/local/testrunde/`, weil sie die Aufnahmen
 braucht: `basic-pitch.html`, `scan.js` und unter `tools/` die Rechnungen fuer
 Node.
+
+## Beide Haende am echten Klavier: Basic Pitch hoert sie, bis auf den tiefen Bass (11.12.2026)
+
+Teil F der Testrunde, am selben Klavier, das iPad auf dem Notenpult:
+
+- **F1**: C-Dur in Gegenbewegung, eine Oktave, beide Daumen auf dem
+  mittleren C. 15 Schritte, 28 Toene.
+- **F2**: Mondscheinsonate ab Takt 1, mit Pedal, frei gespielt. Felix hat bis
+  in Takt 13 weitergespielt und meint, zwei kleine Fehler gemacht zu haben.
+  149 Schritte, 204 Toene.
+
+Die einstimmige Schleife traf erwartungsgemaess fast nichts: In F1 nimmt sie
+den ersten Ton an und haengt dann, weil sie je Anschlag nur einen Ton hoert
+und die App auf den zweiten wartet. Das sah fuer Felix aus, als erwarte die
+App abwechselnd links und rechts. In F2 sind es zwei Toene.
+
+### Wie gefragt wurde
+
+Diesmal sagt niemand Basic Pitch, wann angeschlagen wurde: ein Fenster alle
+100 ms, jeder Moment einmal beurteilt, 250 ms nachdem er klang (`scan.js`
+vom Abschnitt davor). Was als angeschlagen gemeldet wird, zaehlt ab einer
+Schwelle als Anschlag; was innerhalb von 100 ms kommt, ist ein Anschlag. Die
+Anschlaege werden auf die Schritte der Noten gelegt, als laengste gemeinsame
+Folge, gewichtet nach uebereinstimmenden Tasten. So werfen falsche, fehlende
+und zusaetzliche Toene den Rest nicht aus dem Takt. Eine Hand, die etwas
+spaeter kommt, gehoert zum Schritt daneben. Die Schritte stammen direkt aus
+der MusicXML-Datei, gebundene Fortsetzungen ausgenommen.
+
+Je Schritt zaehlt nur der Anschlag, nicht das Klingen: Sind alle erwarteten
+Tasten angeschlagen, und ist sonst nichts angeschlagen? Oktave, Duodezime und
+Doppeloktave ueber einem erwarteten Ton gelten wie bei Regel D nicht als
+fremd. Als "Echo" ist getrennt gezaehlt, was einen Ton aus den letzten 1,5 s
+noch einmal meldet.
+
+| Schwelle | F1 Toene | F1 ganz richtig | F2 Toene | F2 ganz richtig | F2 Echo | F2 fremd | F2 teilweise |
+|---|---|---|---|---|---|---|---|
+| 0,4 | 28/28 | 10/15 | 190/204 | 93/149 | 24 | 21 | 11 |
+| 0,5 | 27/28 | 13/15 | 185/204 | 123/149 | 8 | 3 | 15 |
+| **0,6** | 26/28 | **13/15** | 181/204 | **131/149** | 1 | 0 | 17 |
+| 0,7 | 22/28 | 9/15 | 173/204 | 130/149 | 1 | 0 | 17 |
+
+Bei 0,5 sind die Fremden fast alle Echos unter dem Pedal, 0,51 bis 0,58 stark.
+Bei 0,6 sind sie weg, und es gehen 4 Toene verloren. **0,6 ist die Schwelle.**
+
+### Was fehlt: die untere Note der Bass-Oktave
+
+Von den 17 teilweise gehoerten Schritten in F2 fehlt in 13 die untere Note
+der Oktave in der linken Hand: Cis2, H1, A1, Fis1, Gis1 und so fort, mit
+Werten von 0,10 bis 0,52. Die obere Note derselben Oktave hoert Basic Pitch
+fast immer. Am Klang nachgesehen: die obere Note steigt beim Anschlag um 27
+bis 55 dB, der Grundton der unteren unter 70 Hz um 0 bis 24 dB. E2 bei 82 Hz
+steigt um 34 bis 46 dB und wird gehoert. Entweder nimmt das iPad unter etwa
+70 Hz kaum etwas auf, oder Felix spielt den Bass nicht in Oktaven. Das ist
+Felix zu fragen.
+
+Die anderen Luecken: dreimal derselbe Melodieton, 0,3 s nach sich selbst
+unter dem Pedal wieder angeschlagen (Gis4, G4, G4, Werte 0,30 bis 0,33), und
+in F1 zwei Toene der linken Hand knapp unter der Schwelle (0,54 und 0,49).
+
+### Felix' Fehler
+
+In Takt 8 bei 50,9 s spielt Felix H2, Fis3, H3, Fis4, H4 statt Fis4, A3, H1,
+H2, dann ein C4, und nach drei Sekunden den richtigen Akkord. Basic Pitch
+meldet beide Fehlgriffe mit 0,62 bis 0,87, also klar als fremd. Die App
+haette dort richtig "falsch" gesagt. Zu Beginn von Takt 6 fehlt die
+His-Oktave ganz (0,10 und 0,13), und ihr Grundton faellt sogar ab: Dort lag
+vermutlich der zweite Fehler.
+
+Faelschlich als fremd gemeldet, bei 0,6: ein C4 zu Beginn von Takt 4, das ist
+der fuenfte Teilton des erwarteten Gis1 und steht nicht in der Regel; ein
+Gis2 in Takt 8, ungeklaert; und in F1 ein Klopfen vor dem ersten Ton, wohl
+der Finger auf dem Tempo-Knopf. Drei von 164 Schritten.
+
+### Gegen das Ziel vom 10.11.
+
+**Gefordert: 95 von 100 richtig gespielten Anschlaegen beider Haende.**
+Streng nach der Regel oben sind es bei 0,6 zusammen 144 von 164, also 88.
+Das Ziel ist damit nicht erreicht.
+
+Zaehlte die untere Note einer Oktave als nicht pruefbar, so wie die obere
+schon jetzt, kaeme F2 auf 142 von 148 (ohne Takt 6). Das waere eine Regel,
+die erst nach der Messung gewaehlt ist, und genau davor warnt der Abschnitt
+vom 10.11. Sie zaehlt deshalb nicht als bestanden. Sie ist aber die Frage, die
+der naechste Entwurf beantworten muss: Ob das Geraet den tiefen Bass hoert,
+entscheidet, ob man ihn pruefen kann.
+
+Nicht gemessen sind hier die Halbtonfehler und falsche Oktaven, die die App
+durchliesse. Dafuer braucht es die Frage "was, wenn anders erwartet wurde"
+wie am Pruefstand. Ein Hinweis: Bei 0,6 meldet Basic Pitch in beiden
+Aufnahmen keine einzige Taste einen Halbton neben etwas Gespieltem.
+
+### Was das fuer Schritt 6 heisst
+
+**Basic Pitch hoert beide Haende an einem echten Klavier**, mit Pedal, ohne
+dass ihm jemand sagt, wann angeschlagen wurde. Das ist zum ersten Mal
+gemessen. Ein Fehler des Spielers faellt auf. Was fehlt, ist eng umrissen:
+der tiefe Bass unter etwa 70 Hz und schnelle Wiederholungen unter dem Pedal.
+
+Die Grenzen bleiben eng: ein Klavier, ein Spieler, ein Geraet, zwei
+Aufnahmen. Gerechnet am Laptop mit WebGL; auf dem iPad sind es 24 ms alle
+100 ms. Die Seite dazu ist `lab/local/testrunde/beide.html`.
