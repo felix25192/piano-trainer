@@ -2792,3 +2792,63 @@ der tiefe Bass unter etwa 70 Hz und schnelle Wiederholungen unter dem Pedal.
 Die Grenzen bleiben eng: ein Klavier, ein Spieler, ein Geraet, zwei
 Aufnahmen. Gerechnet am Laptop mit WebGL; auf dem iPad sind es 24 ms alle
 100 ms. Die Seite dazu ist `lab/local/testrunde/beide.html`.
+
+## Der tiefe Bass: das Modell hoert ihn nicht, das iPad noch weniger (11.12.2026)
+
+Felix hat in F2 links Oktaven gespielt. Die fehlenden unteren Noten waren
+also gespielt und nicht gehoert. Die Frage war, wer sie verliert: Basic Pitch
+oder das Mikrofon des iPads.
+
+### Am Pruefstand, ohne Mikrofon
+
+`lab/local/testrunde/bass.html` rendert jede Taste von A0 bis E3 aus den
+Studioaufnahmen, wie `chord-lab.html` es tut, allein und als Oktave mit der
+Taste darueber. Einmal unveraendert, einmal durch einen Hochpass vierter
+Ordnung bei 50, 70, 90 und 120 Hz, der fuer ein kleines Mikrofon steht.
+Gefragt einmal je Anschlag, 250 ms danach.
+
+| Taste | Grundton | allein, unveraendert | Hochpass 90 Hz | 120 Hz |
+|---|---|---|---|---|
+| A0 bis Cis1 | 28 bis 35 Hz | 0,12 bis 0,20 | 0,12 bis 0,14 | 0,11 bis 0,14 |
+| D1 bis G1 | 37 bis 49 Hz | 0,30 bis 0,48 | 0,15 bis 0,26 | 0,13 bis 0,17 |
+| Gis1 bis Ais1 | 52 bis 58 Hz | 0,51 bis 0,53 | 0,23 bis 0,28 | 0,20 bis 0,24 |
+| H1 bis Cis2 | 62 bis 69 Hz | 0,70 bis 0,73 | 0,47 bis 0,59 | 0,25 bis 0,45 |
+| D2 und hoeher | ab 73 Hz | 0,85 bis 0,96 | 0,80 bis 0,95 | 0,69 bis 0,95 |
+
+Als untere Note einer Oktave aendert sich daran fast nichts. **Basic Pitch
+erkennt unter H1 keinen Ton sicher, auch bei Studioklang.** Ab 0,6 gezaehlt
+liegt seine Grenze zwischen Ais1 und H1. Ein Hochpass um 90 bis 120 Hz
+schiebt sie bis D2 hinauf. Genau dort liegen die Werte aus F2: Cis2 0,40 bis
+0,51, H1 0,28 bis 0,52, A1 0,17, Gis1 0,15 bis 0,24. Das iPad schneidet also
+vermutlich unter etwa 100 Hz ab, und das Modell selbst reicht ohnehin nicht
+tiefer als H1.
+
+### Den Bass anheben hilft kaum
+
+F2 noch einmal, vorher alles unter 100 Hz um 12 dB angehoben: 133 statt 131
+Schritte ganz richtig, 185 statt 181 Toene. Cis2, C2 und D2 kommen zurueck,
+H1 liegt mit 0,41 bis 0,55 weiter knapp darunter, A1, Fis1, Gis1 und Ais1
+bleiben bei 0,26 bis 0,40. Unter 120 Hz um 18 dB angehoben wird es
+schlechter: 130 Schritte, und das Modell erfindet tiefe Toene, die niemand
+gespielt hat (Gis2 0,70 und 0,73, E1 0,61, in F1 ein A2 unter dem A3).
+Anheben holt das zurueck, was das iPad wegnimmt, nicht das, was das Modell
+nicht kann.
+
+### Was das bedeutet
+
+Tiefer Bass laesst sich mit Basic Pitch nicht pruefen, an keinem Geraet.
+Nach dem Abschnitt vom 10.11. muss die App das wissen und sagen, statt zu
+raten. Die Grenze haengt am Geraet: am Pruefstand H1, am iPad auf dem
+Notenpult etwa D2. Das ist die Einmessung je Instrument, die Phase 3 von
+Anfang an vorsah, hier fuer Geraet und Modell.
+
+Wuerde die App Tasten unter D2 als nicht pruefbar fuehren, kaeme F2 bei 0,6
+ohne Anheben auf 142 von 148 Schritten (ohne Takt 6). Die Grenze kommt
+diesmal vom Pruefstand und nicht aus F2, sie ist aber nach F2 gemessen.
+Deshalb gilt weiter: Das Ziel vom 10.11. ist nicht erreicht, und eine
+Regel fuer den tiefen Bass muss erst an einer neuen Aufnahme bestehen.
+
+Offen ist, ob ein anderes Modell tiefer hoert. Onsets and Velocities war am
+22.10. bei Akkorden ueber einem Bass deutlich besser. Laut dem Abschnitt vom
+10.11. kommt die GPL-Frage zurueck, wenn Basic Pitch nicht reicht. Fuer den
+tiefen Bass reicht es nicht.
