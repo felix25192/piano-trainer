@@ -123,6 +123,44 @@ const MIN_CLARITY = 0.8;
  */
 const MAX_CENTS = 35;
 
+/**
+ * How much the microphone's samples are raised before anything else looks at
+ * them, as a factor: 32 is 30 dB.
+ *
+ * Every threshold in this loop — the onset floor, the pitch detector's
+ * silence, the floor of the spectrum — was set against recordings made 12 cm
+ * above the strings. The first recording from a real piano, an iPad on the
+ * music stand on 11.12.2026, arrived thirty times quieter: the room at
+ * 0.00004, the loudest moment of a whole scale at 0.003, below the onset floor
+ * of 0.004 everywhere. Not one strike of fifteen was noticed. The device's own
+ * gain control made hardly a difference.
+ *
+ * Put through this loop raised by 8, the same recording gave 10 strikes, by
+ * 16 gave 12, and from 32 on all 15 — 13 of them named, every one correctly,
+ * nothing invented in the silence. 48, 64 and 128 gave exactly the same.
+ *
+ * What a gain can break is the hiss, not the piano. Raised by 32, the room
+ * sits at -102 dB a bin, well under the -80 below which the spectrum rule
+ * ignores everything. Its silence alone first produced a strike raised by
+ * 256, eight times further, and none with a pitch. The bench recordings
+ * raised by 32 (`onset-lab.html?gain=32`) show the other side: their own
+ * hiss crosses that floor and the loop counts hundreds of strikes nobody
+ * played. A room eight times noisier than this one would start to do the
+ * same. A loud, clean note does not — see the tests.
+ *
+ * Measured on a copy WhatsApp had re-encoded, which drops the quietest parts
+ * of a sound; to be checked against the original recording.
+ *
+ * A fixed factor fits one device at one distance in one room. Thresholds that
+ * follow the room's own quiet would fit all of them, and would replace this.
+ */
+export const MIC_GAIN = 32;
+
+export interface HearingOptions extends OnsetOptions {
+  /** What the samples are multiplied by first — `MIC_GAIN` for the microphone. */
+  gain?: number;
+}
+
 /** Why a strike was heard but no note passed on. */
 export type Refusal = "no-pitch" | "unclear" | "between-keys" | "off-keyboard";
 
@@ -160,10 +198,14 @@ export class Hearing {
   /** The last few spectra, oldest first, to compare the newest against. */
   private spectra: Float32Array[] = [];
   private pending: Pending | null = null;
+  private readonly gain: number;
+  /** Where the raised samples go, so that the caller's stay as they were. */
+  private raised = new Float32Array(0);
 
-  constructor(sampleRate: number, options: OnsetOptions = {}) {
+  constructor(sampleRate: number, { gain = 1, ...onsetOptions }: HearingOptions = {}) {
     this.sampleRate = sampleRate;
-    this.onsets = new OnsetDetector(options);
+    this.gain = gain;
+    this.onsets = new OnsetDetector(onsetOptions);
     this.bins = Math.floor(PARTIALS_HZ / (sampleRate / SPECTRUM_SAMPLES));
   }
 
@@ -172,9 +214,11 @@ export class Hearing {
    *
    * `samples` are the most recent ones, newest last — what an analyser hands
    * over — and `at` is when, in seconds. Returns the strike whose question
-   * fell due at this frame, if one did.
+   * fell due at this frame, if one did. The levels it reports are after the
+   * gain, since those are what the thresholds were measured against.
    */
-  feed(samples: Float32Array, at: number): Heard | null {
+  feed(input: Float32Array, at: number): Heard | null {
+    const samples = this.raise(input);
     const level = rms(samples, LEVEL_SAMPLES);
 
     const spectrum = spectrumDb(samples, SPECTRUM_SAMPLES);
@@ -205,6 +249,13 @@ export class Hearing {
     }
 
     return answer;
+  }
+
+  private raise(input: Float32Array): Float32Array {
+    if (this.gain === 1) return input;
+    if (this.raised.length !== input.length) this.raised = new Float32Array(input.length);
+    for (let i = 0; i < input.length; i++) this.raised[i] = input[i] * this.gain;
+    return this.raised;
   }
 
   /** Forgets everything, as after the microphone has been off. */

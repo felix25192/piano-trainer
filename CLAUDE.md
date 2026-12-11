@@ -91,7 +91,7 @@ export PATH="/c/Program Files/nodejs:$PATH"
 ```
 
 ```bash
-npx vitest run          # 354 tests
+npx vitest run          # 361 tests
 npx tsc -b --noEmit     # types
 npx oxlint              # lint; silence means clean
 npm run build
@@ -400,14 +400,20 @@ and both hands through the microphone.
   was played cannot be told at all: to any model that does not know the
   instrument, it is the lower note's overtone. Onsets and Velocities is much
   better at chords over a bass but is GPL-3.0 — in the app only if the app
-  goes GPL, which is undecided. Neither has heard a real piano, and neither
-  has been timed on the iPad.
-- **The microphone has never heard a real piano.** Everything measured so far
-  was a recording pushed through the detector, or a hummed note. The level,
-  the room and the attack of an actual instrument are unmeasured. This is the
-  next step, decided on 22.10.2026: one round at both instruments, written
-  out in `docs/TESTRUNDE.md`, together with the audio checks only the iPad
-  can do.
+  goes GPL, which is undecided. Neither has heard a real piano. Basic Pitch
+  is timed on the iPad (11.12.2026): 24 ms a strike over WebGPU, exact, the
+  page blocked at most 9 ms, so about 275 ms from strike to answer. WebGL and
+  WebAssembly report "WEICHT AB" there, both by the same ±0.564, which looks
+  like one cause and is not yet understood.
+- **The microphone has heard a real piano once**, 11.12.2026, an iPad on the
+  music stand of the acoustic: and heard nothing. The piano arrived thirty
+  times quieter than the recordings every threshold was set on, below the
+  onset floor throughout, and the device's own gain control changed little.
+  `MIC_GAIN` in `core/hearing.ts` now raises the microphone by 32 before the
+  loop looks at it; that recording then gives 15 of 15 strikes and 13 named,
+  all correctly. A fixed factor fits one device, distance and room — its
+  comment says where it breaks. The rest of the round, written out in
+  `docs/TESTRUNDE.md`, is still to come.
 
   The detector is measured against recordings. Against the thirty recordings it gets
   **28 of 30 right in the first 50 ms after the strike** — over a window that

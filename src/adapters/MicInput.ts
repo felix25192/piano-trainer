@@ -1,5 +1,5 @@
 import type { NoteInputSource, NoteListener, PlayedNote } from "../core/NoteInputSource";
-import { Hearing, WINDOW, type Heard } from "../core/hearing";
+import { Hearing, MIC_GAIN, WINDOW, type Heard } from "../core/hearing";
 import { audioSession } from "./audioSession";
 
 /**
@@ -69,7 +69,7 @@ export class MicInput implements NoteInputSource {
 
     this.analyser = analyser;
     this.buffer = new Float32Array(analyser.fftSize);
-    this.hearing = new Hearing(ctx.sampleRate);
+    this.hearing = new Hearing(ctx.sampleRate, { gain: MIC_GAIN });
     this.rate = ctx.sampleRate;
     this.startedAt = performance.now();
 

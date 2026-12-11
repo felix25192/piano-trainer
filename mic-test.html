@@ -67,6 +67,7 @@
 
 <script type="module">
 import { detectPitch } from "/src/core/pitchDetect.ts";
+import { MIC_GAIN } from "/src/core/hearing.ts";
 import { frequencyToMidi, midiToName } from "/src/core/pitch.ts";
 import { audioSession } from "/src/adapters/audioSession.ts";
 
@@ -209,12 +210,16 @@ function loop(analyser, sampleRate, track) {
      * Keine eigene Pegelschwelle mehr davor. Der Detektor hat seine eigene und
      * ist gegen die Lautstaerke normiert - eine zweite, absolute Huerde davor
      * hat hier nur dafuer gesorgt, dass er bei leisem Signal nie lief.
+     *
+     * Verstaerkt wie in der App (MIC_GAIN in core/hearing.ts). Ohne das hoerte
+     * dieser Test am 11.12.2026 am Klavier nur C4 bis H5: die Schwelle des
+     * Detektors war an Aufnahmen 12 cm ueber den Saiten eingestellt.
      */
     const jetzt = performance.now();
     if (jetzt - zuletztGeprueft >= DETECT_EVERY_MS) {
       zuletztGeprueft = jetzt;
       versuche++;
-      const found = detectPitch(buf, sampleRate);
+      const found = detectPitch(buf.map((x) => x * MIC_GAIN), sampleRate);
       if (found) {
         treffer++;
         zuletzt = found;
@@ -229,6 +234,7 @@ function loop(analyser, sampleRate, track) {
     $("numbers").innerHTML = [
       ["Pegel jetzt", `${rms.toFixed(5)}  (${db === -Infinity ? "−∞" : db.toFixed(1)} dB)`],
       ["lautester bisher", `${peak.toFixed(5)}  (${toDb(peak).toFixed(1)} dB)`],
+      ["Verstärkung vor der Erkennung", `× ${MIC_GAIN}, wie in der App`],
       ["Erkennungen", `${treffer} von ${versuche}`],
       ["zuletzt erkannt", zuletzt ? `${zuletzt.hz.toFixed(1)} Hz, Klarheit ${zuletzt.clarity.toFixed(2)}` : "noch nichts"],
       ["Fenster", `${analyser.fftSize} Samples bei ${Math.round(sampleRate)} Hz`],

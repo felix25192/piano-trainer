@@ -2440,3 +2440,74 @@ jetzt die C-Dur-Tonleiter in Gegenbewegung im Tempo 50, ohne Pedal: viele
 verschiedene Zweiklaenge, am Ende die Doppeloktave. F2 ist die
 Mondscheinsonate, Takt 1 bis 9, mit Pedal. Die kann Felix auswendig, und sie
 ist der schwerste Fall: gebrochene Akkorde ueber Oktaven im Bass, Pedal unten.
+
+## Das erste echte Klavier: gehoert hat die App nichts (11.12.2026)
+
+Die Kurzfassung der Testrunde hat angefangen, am akustischen Klavier, das
+iPad auf dem Notenpult, iPadOS 27.2.1.
+
+**Teil D, die Rechenzeit:** Basic Pitch braucht auf dem iPad ueber WebGPU 24
+ms je Anschlag, gleichmaessig, und rechnet exakt. Die Seite ist hoechstens
+9 ms am Stueck blockiert. Mit 250 ms Wartezeit kommt die Antwort also nach
+etwa 275 ms, unter der Messlatte von 300 ms vom 10.11. Der erste Aufruf
+kostet einmal 1,2 s. WebGL (32 ms) und WebAssembly (98 ms) melden "WEICHT
+AB", beide um genau dieselben ±0,564 und ±0,374. Zwei verschiedene Rechenwege
+mit derselben Abweichung sprechen fuer eine gemeinsame Ursache, vielleicht im
+Testprogramm. Am Laptop stimmten alle drei. Noch nicht untersucht, fuer den
+Weg ueber WebGPU ohne Belang.
+
+**A1, die Tonleiter mit einer Hand:** kein einziger Anschlag bemerkt, das
+Protokoll leer. Die Aufnahme dazu zeigt warum: Der Raum lag bei 0,00004, die
+lauteste Stelle der ganzen Tonleiter bei 0,003. Die Schwelle fuer einen
+Anschlag liegt bei 0,004. Alle Schwellen der Hoerschleife sind an den
+Aufnahmen 12 cm ueber den Saiten eingestellt, und das iPad am Notenpult
+liefert dreissigmal weniger. Der Geraetetest hoerte aus demselben Grund nur
+C4 bis H5. Die Pegelautomatik des iPads aendert daran kaum etwas, so Felix'
+Messung mit und ohne Haken.
+
+Nebenbei: Erkannt wurden C3 bis C4, die Uebung schreibt C4 bis C5. Das
+Spektrum sagt eindeutig, dass dort gespielt wurde: Die Grundtoene der tiefen
+Oktave stehen 28 dB ueber dem Rauschen, mit ihren ungeraden Obertoenen. Die
+Schleife hat also richtig gehoert, und haette die App gehoert, haette sie die
+Oktave zu Recht als falsch markiert.
+
+### Beschlossen: eine feste Verstaerkung
+
+Drei Wege lagen auf dem Tisch: eine feste Verstaerkung, Schwellen, die sich
+nach der Stille des Raums richten, oder die Pegelautomatik des Geraets.
+Felix hat die feste Verstaerkung gewaehlt, weil sie heute noch zu testen ist.
+Die Pegelautomatik fiel heraus, weil sie in die Audio-Sitzung eingreift und
+laut Messung kaum etwas bringt.
+
+`MIC_GAIN = 32` in `core/hearing.ts`, also 30 dB. `Hearing` nimmt die
+Verstaerkung als Option und hebt die Samples an, bevor irgendeine Regel sie
+sieht. Die Aufnahme bleibt dabei unveraendert, sie nimmt dieselben Fenster.
+Der Pruefstand rechnet ohne Verstaerkung wie bisher und liefert exakt die
+alten Zahlen. `onset-lab.html?gain=32` und der Geraetetest verstaerken wie
+die App.
+
+Gemessen an A1, Faktor fuer Faktor: 8 ergibt 10 Anschlaege, 16 ergibt 12, ab
+32 alle 15, davon 13 benannt, jeder mit dem richtigen Buchstaben. 48, 64 und
+128 ergeben dasselbe.
+
+### Wo eine feste Verstaerkung bricht
+
+Nicht am lauten Klavier, sondern am Rauschen. Die Spektrumregel ignoriert,
+was unter -80 dB je Frequenzband liegt. Der Raum bei Felix liegt mit Faktor 32 bei
+-102 dB. Seine Stille allein erzeugt erst bei Faktor 256 einen falschen
+Anschlag, und keinen mit Ton. Die Studioaufnahmen mit Faktor 32 zeigen die
+andere Seite: Ihr eigenes Rauschen kommt ueber die -80 dB, und die Schleife
+zaehlt Hunderte Anschlaege, die niemand gespielt hat, manche davon mit Ton.
+Ein Raum, der achtmal lauter rauscht als dieser, faengt damit an.
+
+Ein lauter, sauberer Ton dagegen schadet nicht. Die Tests spielen eine
+Tonleiter mit Faktor 32 bei Studiopegel: Jeder Ton kommt einmal und richtig.
+Nur das abrupte Ende des letzten Tons zaehlt einmal als Anschlag ohne Ton,
+und der erreicht nichts.
+
+Gemessen an einer Kopie, die WhatsApp neu kodiert hatte. Das wirft die
+leisesten Anteile weg, gerade das Rauschen. Gegen die Originalaufnahme ist es
+noch zu pruefen. Die richtige Loesung bleibt die zweite: Schwellen, die der
+Stille des Raums folgen. Dann ist egal, wie laut ein Mikrofon eingestellt ist.
+
+7 neue Tests, 361 insgesamt.

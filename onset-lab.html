@@ -34,6 +34,14 @@ import { midiToName } from "/src/core/pitch.ts";
 
 const RATE = 44100;
 const FRAME = 0.01;
+/*
+ * `?gain=32` raises the recordings the way the app raises the microphone
+ * (MIC_GAIN). The recordings were made 12 cm above the strings, so that is
+ * the case of an instrument right at the microphone, the loud side of a
+ * fixed gain. Without it the bench measures what it always did.
+ */
+const GAIN = Number(new URLSearchParams(location.search).get("gain") ?? 1);
+document.title += GAIN === 1 ? "" : ` · ×${GAIN}`;
 
 // Dieselben Dateien und dieselbe Zuordnung wie in adapters/SampledPiano.ts.
 const SAMPLES = [
@@ -104,7 +112,7 @@ let frameMs = 0;
  * ein Bild fällt.
  */
 function listen(signal) {
-  const hearing = new Hearing(RATE);
+  const hearing = new Hearing(RATE, { gain: GAIN });
   const buf = new Float32Array(WINDOW);
   const heard = [];
   for (let t = 0.0037; t < signal.length / RATE; t += FRAME) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Hearing, WINDOW, type Heard } from "./hearing";
+import { Hearing, MIC_GAIN, WINDOW, type Heard } from "./hearing";
 import { midiToFrequency } from "./pitch";
 
 const RATE = 44100;
@@ -142,6 +142,83 @@ describe("one note after another", () => {
     );
     expect(named(heard)).toEqual([72, 76]);
     expect(heard[0].answeredAt).toBeLessThan(heard[0].struckAt + 0.1);
+  });
+});
+
+describe("a microphone far from the strings", () => {
+  /*
+   * The first recording from a real piano, 11.12.2026: an iPad on the music
+   * stand, the room at 0.00004, the loudest moment of a whole scale at 0.003.
+   * That is below the onset floor everywhere, and not one strike of fifteen
+   * was noticed. These notes are scaled down to the same level.
+   */
+  const AT_THE_STAND = 1 / 40;
+  const scaled = (signal: Float32Array, factor: number) => signal.map((x) => x * factor);
+  const withGain = () => new Hearing(RATE, { gain: MIC_GAIN });
+
+  /** The room's own hiss at the level measured there, the same every run. */
+  function roomNoise(seconds: number): Float32Array {
+    const out = new Float32Array(Math.ceil(seconds * RATE));
+    const peak = 0.00004 * Math.sqrt(3); // uniform noise of that root mean square
+    let seed = 12345;
+    for (let i = 0; i < out.length; i++) {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      out[i] = (seed / 1073741824 - 1) * peak;
+    }
+    return out;
+  }
+
+  it("goes unheard without the microphone's gain", () => {
+    expect(listen(scaled(play([{ midi: 60, at: 0.3 }], 1.5), AT_THE_STAND))).toEqual([]);
+  });
+
+  it("is heard with it, as the key that was struck", () => {
+    const quiet = scaled(play([{ midi: 60, at: 0.3 }], 1.5), AT_THE_STAND);
+    expect(named(listen(quiet, withGain()))).toEqual([60]);
+  });
+
+  it("hears a scale in finger legato at that level", () => {
+    const up = [48, 50, 52, 53, 55, 57, 59, 60];
+    const strikes = up.map((midi, i) => ({ midi, at: 0.3 + i * 0.25, until: 0.3 + (i + 1) * 0.25 + 0.03 }));
+    expect(named(listen(scaled(play(strikes, 3), AT_THE_STAND), withGain()))).toEqual(up);
+  });
+
+  it("imagines nothing in the room's own hiss", () => {
+    expect(listen(roomNoise(3), withGain())).toEqual([]);
+  });
+
+  /*
+   * The other side of a fixed gain: an instrument right at the microphone now
+   * arrives many times louder than anything the loop was tuned on.
+   */
+  it("still hears a note struck right at the microphone as one strike", () => {
+    const loud = play([{ midi: 57, at: 0.2 }], 3);
+    expect(named(listen(loud, withGain()))).toEqual([57]);
+  });
+
+  /*
+   * Raised this far, the last note's ending — 30 ms from full sound to
+   * nothing, sharper than a felt damper — splatters across the spectrum and
+   * counts as one more strike. It has no pitch, is refused, and reaches
+   * nothing. It first appears raised by 16, which for these notes is twenty
+   * times louder than the scale at the stand was.
+   */
+  it("still names a loud scale in finger legato, every note once and nothing else", () => {
+    const up = [60, 62, 64, 65, 67, 69, 71, 72];
+    for (const run of [up, [...up].reverse()]) {
+      const strikes = run.map((midi, i) => ({ midi, at: 0.3 + i * 0.25, until: 0.3 + (i + 1) * 0.25 + 0.03 }));
+      const heard = listen(play(strikes, 3), withGain());
+      expect(named(heard.filter((h) => h.midi !== null))).toEqual(run);
+      expect(heard.filter((h) => h.midi === null).every((h) => h.struckAt > 2.3)).toBe(true);
+    }
+  });
+
+  /* The recording of a session is taken from the very same window. */
+  it("leaves the samples it was handed as they were", () => {
+    const window = play([{ midi: 69, at: 0 }], WINDOW / RATE).slice(0, WINDOW);
+    const before = window.slice();
+    withGain().feed(window, 0.1);
+    expect(window).toEqual(before);
   });
 });
 
