@@ -2852,3 +2852,36 @@ Offen ist, ob ein anderes Modell tiefer hoert. Onsets and Velocities war am
 22.10. bei Akkorden ueber einem Bass deutlich besser. Laut dem Abschnitt vom
 10.11. kommt die GPL-Frage zurueck, wenn Basic Pitch nicht reicht. Fuer den
 tiefen Bass reicht es nicht.
+
+## Zweite Runde: was vorher feststeht (11.12.2026)
+
+Felix fragt zu Recht, worauf die Zahlen stehen. F1 und F2 sind je eine
+Aufnahme, ein Stueck, nur weisse Tasten in F1. Die Schwelle 0,6 ist an
+denselben Aufnahmen gewaehlt, an denen sie gemessen wurde. Die Bassgrenze
+stammt aus Studioaufnahmen, eine alle drei Halbtoene, dazwischen umgestimmt,
+und aus einem angenommenen Hochpass statt dem gemessenen iPad. Felix' Fehler
+sind aus dem Klang erschlossen, nicht bestaetigt. Das reicht fuer die
+Richtung, nicht fuer eine Entscheidung.
+
+Deshalb eine zweite Runde, gleicher Aufbau, und wie am 10.11. stehen Regel
+und Ziele vorher fest:
+
+- **G1 und G2: die Bassgrenze am eigenen Klavier.** Jede Taste von A0 bis E3
+  einzeln (G1), dann dieselben als Oktave mit der Taste darueber (G2). Die
+  Grenze ist die tiefste Taste, ab der Basic Pitch bei 0,6 jede Taste darueber
+  allein und als untere Oktavnote hoert. Darunter fuehrt die App eine Taste
+  als nicht pruefbar.
+- **G3, G4 und G6: die Regel an neuen Aufnahmen.** C-Dur parallel mit beiden
+  Haenden (jeder Schritt eine Oktave), D-Dur in Gegenbewegung (schwarze
+  Tasten), Mondscheinsonate Takt 1 bis 9. Schwelle 0,6, Tasten unter der
+  Grenze nicht pruefbar, die obere Note einer Oktave wie bei Regel D ebenso.
+  **Ziel: 95 von 100 richtig gespielten Schritten angenommen**, ueber alle
+  drei zusammen. Was als nicht pruefbar durchgeht, wird mitgezaehlt und
+  genannt.
+- **G5: absichtliche Fehler.** Die Gegenbewegung aus F1 mit drei Fehlern an
+  verabredeten Stellen: ein Halbton daneben, eine Oktave daneben, eine
+  Nachbartaste. **Ziel: der Halbton und die Nachbartaste werden nicht
+  angenommen.** Die falsche Oktave wird berichtet, nicht gefordert.
+
+Gewertet wird mit `beide.html` wie in F1 und F2, ohne Anheben des Basses.
+Aendert sich daran vor der Auswertung etwas, steht es hier mit Grund.
