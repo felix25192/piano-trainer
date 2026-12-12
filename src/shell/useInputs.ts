@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayedNote } from "../core/NoteInputSource";
-import { formatLog, type LogEntry, type Where } from "../core/sessionLog";
+import type { StepContext } from "../core/NoteMatcher";
+import type { Hands } from "../core/score";
+import { formatLog, type ChordEntry, type LogEntry, type Where } from "../core/sessionLog";
 import { Stitcher } from "../core/stitch";
 import { encodeWav } from "../core/wav";
+import { Cancelled, ChordMicInput } from "../adapters/ChordMicInput";
 import { MicInput } from "../adapters/MicInput";
 import { MidiInput } from "../adapters/MidiInput";
+import { ScreenWake } from "../adapters/wakeLock";
 import { describeError } from "./format";
 import type { ProtocolEntry } from "./Protocol";
 
@@ -32,6 +36,13 @@ interface Options {
   onNote: (note: PlayedNote) => void;
   /** What the engine waits for, for the protocol. */
   expected: () => number[];
+  /** Where the engine stands, for the microphone that hears both hands. */
+  here: () => StepContext;
+  /**
+   * Which hands are practised, read when the microphone opens: both are
+   * heard through the chord model, one through the pitch detector.
+   */
+  hands: () => Hands;
   /** Where the engine stands, for the log. */
   where: () => Where | null;
   /** A line or two about what is being practised, for the head of the log. */
@@ -75,9 +86,17 @@ export function useInputs(options: Options) {
     opts.current = options;
   });
 
-  /** The microphone, built on the first tap and kept afterwards. */
+  /** The microphone for one hand, built on the first tap and kept afterwards. */
   const micRef = useRef<MicInput | null>(null);
+  /** The microphone for both hands, the same way. */
+  const chordRef = useRef<ChordMicInput | null>(null);
   const unlistenMicRef = useRef<(() => void) | null>(null);
+  /** Which of the two is listening; null while neither is. */
+  const [micMode, setMicMode] = useState<"one" | "chords" | null>(null);
+  /** True while the chord model loads, before the microphone opens. */
+  const [micLoading, setMicLoading] = useState(false);
+  /** Keeps the screen on while the microphone listens. */
+  const wakeRef = useRef<ScreenWake | null>(null);
   /** The MIDI keyboard, built on the first tap and kept afterwards. */
   const midiRef = useRef<MidiInput | null>(null);
   const unlistenMidiRef = useRef<(() => void) | null>(null);
@@ -132,6 +151,12 @@ export function useInputs(options: Options) {
     setLog(logRef.current);
   }, []);
 
+  /** Puts a newer state of an entry in its place: a strike reported again as more of it is heard. */
+  const replaceEntry = useCallback((index: number, entry: LogEntry) => {
+    logRef.current = logRef.current.map((e, i) => (i === index ? entry : e));
+    setLog(logRef.current);
+  }, []);
+
   /** The head of the log: what was practised, on what, and when. */
   const header = useCallback((began: Date | null) => {
     return [
@@ -179,8 +204,11 @@ export function useInputs(options: Options) {
     unlistenMicRef.current?.();
     unlistenMicRef.current = null;
     micRef.current?.stop();
+    chordRef.current?.stop();
+    wakeRef.current?.release();
     listeningRef.current = false;
     setListening(false);
+    setMicMode(null);
     finishSession();
   }, [finishSession]);
 
@@ -191,9 +219,16 @@ export function useInputs(options: Options) {
     setMidiDevices(null);
   }, []);
 
-  /** Hands the engine over to the microphone, or takes it back. */
+  /**
+   * Hands the engine over to the microphone, or takes it back.
+   *
+   * With both hands chosen it listens through the chord model, with one
+   * through the pitch detector, which hears a single line without a model
+   * and keeps a run in tempo possible. Read when it opens; changing hands
+   * while it listens keeps the one it has.
+   */
   async function toggleMic() {
-    if (listening) {
+    if (listening || micLoading) {
       stopMic();
       return;
     }
@@ -203,27 +238,63 @@ export function useInputs(options: Options) {
     if (!recordingRef.current) stopMidi();
     setMicError(null);
 
-    micRef.current ??= new MicInput();
-    const mic = micRef.current;
-
-    try {
-      await mic.start();
-    } catch (e: unknown) {
-      setMicError(describeError(e));
-      return;
+    const chords = opts.current.hands() === "both";
+    let source: MicInput | ChordMicInput;
+    if (chords) {
+      chordRef.current ??= new ChordMicInput(() => opts.current.here());
+      source = chordRef.current;
+    } else {
+      micRef.current ??= new MicInput();
+      source = micRef.current;
     }
 
-    const stitcher = recordingRef.current ? new Stitcher(mic.sampleRate) : null;
+    setMicLoading(chords);
+    try {
+      await source.start();
+    } catch (e: unknown) {
+      if (!(e instanceof Cancelled)) setMicError(describeError(e));
+      setMicLoading(false);
+      return;
+    }
+    setMicLoading(false);
+
+    const stitcher = recordingRef.current ? new Stitcher(source.sampleRate) : null;
     const began = new Date();
-    sessionRef.current = { began, since: mic.listeningSince, stitcher };
+    sessionRef.current = { began, since: source.listeningSince, stitcher };
     lastBeganRef.current = began;
     logRef.current = [];
     setLog([]);
 
-    const offFrame = stitcher ? mic.onFrame((window, at) => stitcher.feed(window, at)) : () => {};
-    // The strike is reported before its note, so the log reads what was
-    // expected before the note moves the position on.
-    const offHeard = mic.onHeard((heard) => {
+    const offFrame = stitcher ? source.onFrame((window, at) => stitcher.feed(window, at)) : () => {};
+    const offLog = source instanceof ChordMicInput ? logChords(source) : logHeard(source);
+    const offNote = source.onNoteOn((note) => opts.current.onNote(note));
+    const offError =
+      source instanceof ChordMicInput
+        ? source.onError((e) => {
+            setMicError(describeError(e));
+            stopMic();
+          })
+        : () => {};
+    unlistenMicRef.current = () => {
+      offFrame();
+      offLog();
+      offNote();
+      offError();
+    };
+    listeningRef.current = true;
+    setListening(true);
+    setMicMode(chords ? "chords" : "one");
+    wakeRef.current ??= new ScreenWake();
+    wakeRef.current.keepOn();
+  }
+
+  /**
+   * Writes every strike of the pitch detector into the log. The strike is
+   * reported before its note, so the log reads what was expected before the
+   * note moves the position on.
+   */
+  function logHeard(mic: MicInput): () => void {
+    return mic.onHeard((heard) => {
       addEntry({
         kind: "heard",
         at: heard.struckAt,
@@ -232,14 +303,38 @@ export function useInputs(options: Options) {
         where: opts.current.where(),
       });
     });
-    const offNote = mic.onNoteOn((note) => opts.current.onNote(note));
-    unlistenMicRef.current = () => {
-      offFrame();
-      offHeard();
-      offNote();
-    };
-    listeningRef.current = true;
-    setListening(true);
+  }
+
+  /**
+   * Writes every strike of both hands into the log, one line each: a strike
+   * is reported again while more of it is heard, and its line grows.
+   */
+  function logChords(chord: ChordMicInput): () => void {
+    const lines = new Map<number, number>();
+    return chord.onStrike((strike, judgement, here) => {
+      const index = lines.get(strike.id);
+      const before = index === undefined ? null : logRef.current[index];
+      if (before?.kind !== "chord") {
+        const entry: ChordEntry = {
+          kind: "chord",
+          at: strike.at,
+          keys: strike.keys,
+          expected: here.demanded,
+          ...judgement,
+          where: opts.current.where(),
+        };
+        lines.set(strike.id, logRef.current.length);
+        addEntry(entry);
+        return;
+      }
+      replaceEntry(index!, {
+        ...before,
+        keys: strike.keys,
+        play: [...new Set([...before.play, ...judgement.play])],
+        wrong: judgement.wrong ?? before.wrong,
+        unchecked: [...new Set([...before.unchecked, ...judgement.unchecked])],
+      });
+    });
   }
 
   /**
@@ -313,6 +408,9 @@ export function useInputs(options: Options) {
       unlistenMicRef.current?.();
       micRef.current?.stop();
       micRef.current = null;
+      chordRef.current?.stop();
+      chordRef.current = null;
+      wakeRef.current?.release();
       unlistenMidiRef.current?.();
       midiRef.current?.stop();
       midiRef.current = null;
@@ -322,13 +420,17 @@ export function useInputs(options: Options) {
   const heardLines: ProtocolEntry[] = [];
   for (let i = log.length - 1; i >= 0 && heardLines.length < PROTOCOL_LINES; i--) {
     const entry = log[i];
-    if (entry.kind === "heard") heardLines.push({ heard: entry.heard, expected: entry.expected });
+    if (entry.kind === "heard" || entry.kind === "chord") heardLines.push(entry);
   }
 
   return {
     mic: {
       supported: MicInput.isSupported(),
       on: listening,
+      /** True while both hands are heard, through the chord model. */
+      chords: micMode === "chords",
+      /** True while the chord model loads. */
+      loading: micLoading,
       /** True while the session now listening is recorded. */
       recording: listening && recording,
       error: micError,

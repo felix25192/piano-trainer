@@ -19,7 +19,8 @@
  * is thrown away, or every deploy would leave another megabyte and a half on
  * the device.
  *
- * Recordings and scores come from the cache first too, and the thirty
+ * Recordings, scores and the model that hears both hands come from the
+ * cache first too, and the thirty
  * recordings are fetched as soon as this is installed: 1.9 MB, and then the
  * first passage played back works without a connection. That used to be the
  * one thing that needed the network.
@@ -80,7 +81,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(page(request));
   } else if (path.startsWith("assets/")) {
     event.respondWith(kept(CODE, request));
-  } else if (path.startsWith("piano/") || path.startsWith("scores/")) {
+  } else if (path.startsWith("piano/") || path.startsWith("scores/") || path.startsWith("models/")) {
     event.respondWith(kept(MEDIA, request));
   }
 });
@@ -122,20 +123,38 @@ async function kept(name, request) {
  * only thing that knows which build they belong to. A page that is not
  * cached yet — the device test before its first visit — fetches its own code
  * when it is opened.
+ *
+ * And what kept code names is kept too. The model for both hands is loaded
+ * only when it is asked for, so no page names its code; the code that loads
+ * it does. Only names already in the cache are looked for, so nothing here
+ * depends on how the bundler writes an import.
  */
 async function pruneCode() {
+  const code = await caches.open(CODE);
+  const cached = new Map();
+  for (const request of await code.keys()) {
+    const path = new URL(request.url).pathname;
+    cached.set(path.slice(path.lastIndexOf("/") + 1), request);
+  }
+
+  const kept = new Set();
+  const texts = [];
   const pages = await caches.open(PAGES);
-  const named = new Set();
   for (const request of await pages.keys()) {
     const response = await pages.match(request);
-    const html = response ? await response.text() : "";
-    for (const match of html.matchAll(/(?:src|href)="([^"]*\/assets\/[^"]+)"/g)) {
-      named.add(new URL(match[1], request.url).pathname);
+    if (response) texts.push(await response.text());
+  }
+  while (texts.length > 0) {
+    const text = texts.pop();
+    for (const [name, request] of cached) {
+      if (kept.has(name) || !text.includes(name)) continue;
+      kept.add(name);
+      const response = await code.match(request);
+      if (response && /\.(?:js|css)$/.test(name)) texts.push(await response.text());
     }
   }
 
-  const code = await caches.open(CODE);
-  for (const request of await code.keys()) {
-    if (!named.has(new URL(request.url).pathname)) await code.delete(request);
+  for (const [name, request] of cached) {
+    if (!kept.has(name)) await code.delete(request);
   }
 }

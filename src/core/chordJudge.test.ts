@@ -126,12 +126,20 @@ describe("the deep bass, which the iPad barely hears", () => {
     expect(matcher.currentStep?.index).toBe(1);
   });
 
-  it("accepts any strike where nothing can be checked, and says so", () => {
-    // C2 under C3: C2 is below the limit and its octave above is written too.
-    const { matcher, hear } = rig(scoreOf(step(0, [36, 2], [48, 2]), step(1, [62, 1])));
+  // C2 under C3: C2 is below the limit and its octave above is written too.
+  const octave = scoreOf(step(0, [36, 2], [48, 2]), step(1, [62, 1]));
+
+  it("accepts a strike that sounds like the step where nothing can be checked, and says so", () => {
+    const { matcher, hear } = rig(octave);
     const j = hear(strike(1, [[55, 0.7]]));
     expect(j.unchecked).toEqual([36, 48]);
     expect(matcher.currentStep?.index).toBe(1);
+  });
+
+  it("but not one that has nothing to do with it", () => {
+    const { matcher, hear } = rig(octave);
+    hear(strike(1, [[66, 0.9]]));
+    expect(matcher.currentStep?.index).toBe(0);
   });
 });
 

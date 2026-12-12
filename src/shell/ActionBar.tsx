@@ -7,7 +7,7 @@ interface Props {
   finished: boolean;
   playback: PlaybackState;
   audioSupported: boolean;
-  mic: { supported: boolean; on: boolean; recording: boolean; toggle: () => void };
+  mic: { supported: boolean; on: boolean; loading: boolean; recording: boolean; toggle: () => void };
   midi: { supported: boolean; devices: string[] | null; witness: boolean; toggle: () => void };
   /** A run in tempo: whether one is going, its tempo, and the beat to show. */
   tempo: { running: boolean; bpm: number; beat: ShownBeat | null; toggle: () => void };
@@ -58,16 +58,16 @@ export function ActionBar({ busy, finished, playback, audioSupported, mic, midi,
       </button>
 
       {/*
-        The microphone: one note at a time for now, so one hand at a time.
+        The microphone: both hands when both are chosen, one otherwise.
         Greyed out while a passage plays, since the two cannot both hold the
-        device.
+        device. Tapped while the model for both hands loads, it gives up.
       */}
       {mic.supported && (
         <button
-          className={"input" + (mic.on ? " on" : "")}
+          className={"input" + (mic.on || mic.loading ? " on" : "")}
           onClick={mic.toggle}
-          aria-pressed={mic.on}
-          aria-label={mic.on ? "Mikrofon ausschalten" : "Mit dem Mikrofon spielen"}
+          aria-pressed={mic.on || mic.loading}
+          aria-label={mic.on || mic.loading ? "Mikrofon ausschalten" : "Mit dem Mikrofon spielen"}
           disabled={busy || playing}
         >
           <svg viewBox="0 0 24 24" className="glyph" aria-hidden="true">
@@ -75,7 +75,7 @@ export function ActionBar({ busy, finished, playback, audioSupported, mic, midi,
             <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
             <path d="M12 18v3" />
           </svg>
-          <span>Mikrofon</span>
+          <span>{mic.loading ? "Lädt …" : "Mikrofon"}</span>
           {/* Recording what it hears, for the test round. */}
           {mic.recording && (
             <span className="rec" title="Mitschnitt läuft" aria-label="Mitschnitt läuft">

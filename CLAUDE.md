@@ -60,7 +60,14 @@ src/Home.tsx    The start screen. Reports which mode was tapped; knows
   after it. The rules are numbered in `docs/PLAN.md`, 11.11.2026
 - `core/pulse.ts` — where the beats fall: the count-in and the pulse
 - `core/stitch.ts` — a recording put back together, exactly, from the
-  overlapping windows the microphone loop reads
+  overlapping windows the microphone loop reads; and `Continuation`, the
+  same in a stream: only the samples not handed out before
+- `core/resample.ts` — the microphone's 48 kHz into the model's 22 050 Hz
+- `core/chordHearing.ts` — **both hands, part one**: the model's onset
+  frames in, strikes out, each a few keys found within 100 ms
+- `core/chordJudge.ts` — **both hands, part two**: a strike against the
+  step, into the notes to hand on. The rules are in its header and in
+  `docs/PLAN.md`, 12.12.2026
 - `core/wav.ts` — samples into a WAV file
 - `core/sessionLog.ts` — what a listening session heard and what MIDI
   witnessed, and that as text to paste into a conversation
@@ -69,6 +76,12 @@ src/Home.tsx    The start screen. Reports which mode was tapped; knows
 - `adapters/MidiInput.ts` — Web MIDI: exact, both hands. Chrome and Edge on
   the desktop; Safari has none, see the end of What is open
 - `adapters/MicInput.ts` — the microphone: strike, then pitch. Monophonic
+- `adapters/ChordMicInput.ts` — the microphone for both hands: windows to
+  the model ten times a second, strikes to the judge. Reads where the engine
+  stands, which no other source does
+- `adapters/basicPitch.ts` — Basic Pitch over TensorFlow.js, loaded only
+  when both hands are asked for, and refused where it computes wrongly
+- `adapters/wakeLock.ts` — keeps the screen on while listening
 - `adapters/audioSession.ts` — **the only file that touches the device's
   audio**: the context, the session category, the microphone
 - `adapters/SampledPiano.ts` — Web Audio, recordings of a real piano
@@ -91,7 +104,7 @@ export PATH="/c/Program Files/nodejs:$PATH"
 ```
 
 ```bash
-npx vitest run          # 365 tests
+npx vitest run          # 404 tests
 npx tsc -b --noEmit     # types
 npx oxlint              # lint; silence means clean
 npm run build
@@ -148,9 +161,14 @@ with the window in view if the timings matter.
 public address reaches the iPad: it times Basic Pitch on the device in every
 backend TensorFlow.js offers there — WebGPU, WebGL, WebAssembly — checks each
 against the exact CPU result, and measures how long each blocks the main
-thread, where the microphone loop runs every 10 ms. TensorFlow.js is a
-dependency for this page alone and lands in its own chunks; the app never
-loads it. <https://felix25192.github.io/piano-trainer/model-test.html>.
+thread, where the microphone loop runs every 10 ms. TensorFlow.js lands in
+its own chunks, shared with the app, which loads them only when the
+microphone is to hear both hands.
+<https://felix25192.github.io/piano-trainer/model-test.html>.
+
+`lab/local/testrunde/zwei.html` (local, like the takes it reads) plays the
+test round's recordings through exactly the code the app runs for both
+hands, and `?ref=1` works out the check numbers in `basicPitch.ts`.
 
 **Deployment is automatic**: a push to `main` runs lint, tests, types and build,
 and publishes to <https://felix25192.github.io/piano-trainer/>.
@@ -289,12 +307,25 @@ works.
 **The microphone plays the app.** A button in the bar under the score hands
 the engine over to it, and a note played into the room then moves the
 highlight on exactly as a tapped button does — the `NoteInputSource` port
-makes them indistinguishable. Monophonic: one note at a time. Chords are the
-harder problem and are not done — and both hands sounding together are a
-chord too. Every exercise and every bundled piece is written for both hands,
-so the microphone is played **one hand at a time**, chosen in the top bar.
-Through the real app, fed recordings, a C major scale up and down in legato
-came out 15 of 15 in either hand.
+makes them indistinguishable. With one hand chosen in the top bar it hears
+one note at a time, as described below. Through the real app, fed
+recordings, a C major scale up and down in legato came out 15 of 15 in
+either hand.
+
+**With both hands chosen it hears both** (12.12.2026), through Basic Pitch:
+a model trained on piano recordings, asked ten times a second which keys
+were struck. The first start loads it, a few seconds, and checks that the
+device computes it right; where it does not, the button says so and one
+hand still works. It asks only whether the step's keys are there:
+overtones, the pedal and the knock of the action are ignored, a key is
+marked wrong only when it is sure and next to a missing one, and a bass
+below D♯2, which it does not hear at the iPad, counts when its octave or
+twelfth above does. Felix's own recordings, played through exactly this
+code, were accepted at 297 of 304 steps with two false red marks; through
+the real app the Moonlight's first nine bars went through without one. The
+cost: a note played an octave off passes about one time in five, and the
+upper note of an octave is always taken on trust. A run in tempo is still
+one hand.
 
 It listens for the *strike*, not for what is ringing, and `core/hearing.ts` is
 the whole loop. A hundred times a second it asks two cheap questions — did it
@@ -367,7 +398,10 @@ aim at and still leaves the eyes the work of finding it on the page.
 
 **What "finished" means** was set on 10.11.2026: both hands through the
 microphone, plus a bar loop and a tempo mode in which a mistake does not stop
-the music. The order of work, and the numbers that decide when two hands count
+the music. On 12.12.2026 Felix put it plainly: he wants to practise, not
+research — notes on the page, the right keys move them on, no licence fees.
+So the 95 of 100 below stays as a yardstick, no longer as a gate before
+anything reaches the app; see `docs/PLAN.md` of that date. The order of work, and the numbers that decide when two hands count
 as working, are in `docs/PLAN.md` under that date — fixed before the first
 measurement at an instrument, so that the target cannot drift to wherever the
 results land. The test round (`docs/TESTRUNDE.md`) has not run yet; since
@@ -381,8 +415,12 @@ and both hands through the microphone.
   Launched from the home screen it is still untested, which is where the
   [long-standing WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=185448)
   would bite if it bites at all.
-- **Chords through the microphone.** `MicInput` is built and monophonic, which
-  is stage one and covers any single line, one hand at a time. Legato with the pedal down is the same problem in small:
+- **Both hands through the microphone** are in the app since 12.12.2026 (see
+  What works) and untested on the iPad: the device check there, the six
+  audio points, whether the screen stays on, and how it feels at the
+  instrument. What follows is the road there. `MicInput` is built and
+  monophonic, which is stage one and covers any single line, one hand at a
+  time. Legato with the pedal down is the same problem in small:
   12 of 26 second notes. Two
   notes at once is stage two: not "what is playing", which is unsolved, but
   "are the expected notes there and is nothing foreign among them". Weeks, and

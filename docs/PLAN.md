@@ -3032,3 +3032,126 @@ spielt kaum ein Stueck. Bei 0,9 und 0,95 waeren es streng 124 und 126 statt
   einem Prozessorkern, also mehr als die 100 ms, in denen das naechste
   faellig ist. Auf dem iPad ist es nicht gemessen, und dorthin kommt es nur
   ueber das lokale Netz: Veroeffentlichen darf man es ohne GPL nicht.
+
+## Beide Haende in der App, mit Basic Pitch (12.12.2026)
+
+### Was Felix entschieden hat
+
+Felix will ueben, nicht forschen: Noten sehen, die richtigen Tasten
+druecken, weiter. Ohne Lizenzkosten, und ohne noch zehn Messrunden vorher.
+Die 95 von 100 vom 10.11. bleiben deshalb als Messlatte stehen, aber nicht
+mehr als Bedingung, bevor beide Haende in die App duerfen. Fuers Ueben gilt
+eine einfachere Abwaegung: Ein Anschlag, der ab und zu nicht zaehlt, kostet
+einen zweiten Versuch. Ein falscher Ton, der durchgeht, bringt das Falsche
+bei. Also lieber einmal zu streng als einmal zu nachsichtig, und wo das
+Modell etwas nicht pruefen kann, wird es gesagt statt verschwiegen.
+
+Zwei Agenten haben den Weg vorher durchgesehen, einer als Planer, einer als
+Kritiker. Daraus stammen die Regeln unten. Aus der Kritik stammen auch: die
+Schwelle fuer "falsch" hoeher als die fuer "gespielt", der Selbsttest des
+Modells auf dem Geraet, die Bildschirmsperre waehrend des Spielens, und der
+Hinweis, dass der Kawai ueber die App "Web MIDI Browser" ganz ohne Code
+beide Haende exakt liefern koennte (Teil E der Testrunde).
+
+### Warum Basic Pitch
+
+Apache 2.0, also ohne Lizenzfrage in der App, und auf dem iPad schon
+gemessen: 24 ms je Anschlag ueber WebGPU, exakt. Onsets and Velocities hoert
+den Bass besser, steht aber unter der GPL; diese Entscheidung muss jetzt
+nicht fallen. Was Basic Pitch fehlt, den Bass unter etwa Dis2 am iPad,
+gleicht eine Regel aus (unten).
+
+### Die Regeln
+
+Die Eingabe liest, wo der Matcher steht (`NoteMatcher.here`): welche Toene
+der Schritt verlangt, welche noch fehlen und welche ueberhaupt notiert sind.
+Der Matcher selbst bleibt, wie er ist; er bekommt gewoehnliche Noten, wie
+von einem MIDI-Keyboard.
+
+1. Ein Anschlag sind die Tasten, die das Modell innerhalb von 100 ms nach
+   der ersten mit mindestens 0,5 als angeschlagen meldet.
+2. Ueberzaehlige Tasten werden ignoriert: Obertoene, das Pedal, das Klopfen
+   der Mechanik, der Nachklang.
+3. Rot wird ein Anschlag nur, wenn eine Taste mit mindestens 0,75 zwei
+   Halbtoene oder weniger neben einer noch fehlenden liegt, nicht notiert
+   ist, kein Oberton einer notierten oder eben gespielten Taste (Oktave,
+   Duodezime, Doppeloktave, Terz zwei Oktaven darueber) und kein Nachklang der letzten
+   1,5 s.
+4. Ein Bass unter Dis2 gilt als gespielt, wenn seine Oktave oder Duodezime
+   darueber zu hoeren ist. Die obere Note einer Oktave wird ohne Pruefung
+   angenommen, sobald die untere da ist: Fuer ein Modell ist sie deren
+   Oberton.
+5. Ein Schritt, an dem so nichts mehr zu pruefen bleibt, braucht trotzdem
+   einen Anschlag, der nach ihm klingt: eine seiner Tasten oder deren
+   Stellvertreter. Sonst nimmt ihn ein Klopfen an.
+
+Regel 5 kam erst beim Abspielen der Aufnahmen dazu: Ohne sie ging die
+Oktave B1/B2 in G6 bei jedem beliebigen Anschlag durch.
+
+### Gebaut
+
+- `core/resample.ts` bringt 48 kHz auf die 22 050 Hz des Modells.
+- `core/stitch.ts` hat `Continuation`: aus den ueberlappenden Fenstern der
+  Mikrofonschleife nur die neuen Samples, Luecken als Stille.
+- `core/chordHearing.ts` findet die Anschlaege in den Onset-Frames des
+  Modells, Frame fuer Frame, jeden nur einmal und 250 ms nach ihm.
+- `core/chordJudge.ts` sind die Regeln oben.
+- `adapters/basicPitch.ts` laedt TensorFlow.js erst, wenn beide Haende
+  verlangt sind, und prueft das Ergebnis an einem festen Testklang gegen
+  die Zahlen des Prozessors. Am Laptop gaben CPU, WebGPU und WebGL dieselben
+  fuenf Zahlen. Rechnet ein Geraet falsch, sagt der Knopf das, und eine
+  Hand geht weiter.
+- `adapters/ChordMicInput.ts` verbindet Mikrofon, Modell und Urteil.
+- Der Mikrofonknopf hoert beide Haende, wenn beide gewaehlt sind, sonst
+  eine wie bisher. Im Tempo bleibt es vorerst bei einer Hand, denn dort
+  bewegt die Uhr die Stelle und nicht der Matcher.
+- Das Protokoll zeigt zu jedem Anschlag, was das Modell gehoert hat.
+- Der Bildschirm bleibt an, solange das Mikrofon zuhoert.
+- `sw.js` behaelt nachgeladenen Code und das Modell fuer offline.
+
+### Gemessen, durch den Code der App
+
+Felix' Aufnahmen der Testrunde, abgespielt durch genau diesen Code
+(`lab/local/testrunde/zwei.html`). Wo ein Schritt nicht angenommen wird und
+schon eine Taste des naechsten klingt, drueckt der Pruefstand "weiter" und
+zaehlt ihn als verpasst. "Durchgewinkt" fragt: Haette die Note einen
+Halbton oder eine Oktave daneben verlangt, waere derselbe Anschlag auch
+angenommen worden?
+
+| Aufnahme | angenommen | rot | auf Vertrauen | Halbton daneben | Oktave daneben |
+|---|---|---|---|---|---|
+| F1 Gegenbewegung | 14/15 | 1 | 0/28 | 0/52 | 9/52 |
+| F2 Mondschein, T. 1 bis 13 | 147/149 | 0 | 51/204 | 1/398 | 66/328 |
+| G3 C-Dur parallel | 15/15 | 0 | 15/30 | 2/60 | 4/30 |
+| G4 D-Dur Gegenbewegung | 14/15 | 0 | 0/28 | 2/52 | 10/52 |
+| G6 Mondschein, T. 1 bis 9 | 107/110 | 1 | 33/147 | 1/284 | 54/240 |
+| **zusammen** | **297/304, 98 %** | **2** | | **6/846** | **143/702** |
+
+Die zwei roten Markierungen: in F1 lief Felix schon zum naechsten Ton
+weiter, bevor der Schritt fertig war, und dessen C3 lag neben dem fehlenden
+D3. In G6 ein E4, wo D4 verlangt war.
+
+Ehrlich dazu: Streng gefragt winkte keines der Modelle je einen Halbton
+durch. Mit den nachsichtigen Regeln sind es 6 von 846, fast alle an
+Basstoenen, die nur ueber ihren Stellvertreter geprueft werden. Und eine
+Oktave daneben geht etwa jedes fuenfte Mal durch, weil das Modell eine
+Taste nicht von dem Oberton der Taste eine Oktave tiefer unterscheiden
+kann.
+
+### In der App
+
+Die echte App, mit G6 statt des Mikrofons eingespielt: alle neun Takte in
+der Zeit der Aufnahme, keine rote Markierung, vier Anschlaege ohne Wirkung.
+Bleibt die Stelle einen Ton zurueck, holt sie ihn beim naechsten passenden
+Anschlag ein. Der Speicher von TensorFlow.js bleibt im Lauf gleich. Eine
+Hand, das Vorspielen danach und die Weigerung im Tempo verhalten sich wie
+vorgesehen.
+
+### Offen
+
+- **Das iPad.** Der Selbsttest dort, die sechs Audio-Punkte (2, 3 und 4
+  brauchen das Geraet), ob der Bildschirm wirklich anbleibt (der Browser
+  hier verweigert die Sperre grundsaetzlich) und vor allem: wie es sich am
+  Klavier anfuehlt.
+- Ein Durchlauf im Tempo mit beiden Haenden.
+- Der erste Start laedt etwa 1 MB Code und 0,9 MB Modell.

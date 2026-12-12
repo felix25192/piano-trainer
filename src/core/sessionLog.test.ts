@@ -59,3 +59,45 @@ describe("the log as text", () => {
     expect(lines[5]).toContain("verworfen");
   });
 });
+
+describe("a strike of both hands in the log", () => {
+  const entries: LogEntry[] = [
+    {
+      kind: "chord",
+      at: 3.456,
+      keys: [
+        { midi: 48, struck: 0.91 },
+        { midi: 65, struck: 0.88 },
+        { midi: 60, struck: 0.62 },
+      ],
+      expected: [48, 60, 64],
+      play: [48, 60],
+      wrong: 65,
+      unchecked: [],
+      where: { measure: 2, step: 5 },
+    },
+    {
+      kind: "chord",
+      at: 4.5,
+      keys: [{ midi: 36, struck: 0.7 }],
+      expected: [24, 36],
+      play: [36, 24],
+      wrong: null,
+      unchecked: [24],
+      where: null,
+    },
+  ];
+  const lines = formatLog(entries, ["Stück: Test"]).split("\n");
+
+  it("says what the model heard and how sure it was, what was expected, and what came of it", () => {
+    expect(lines[2]).toMatch(/^3\.46 s {2}T\. 2/);
+    expect(lines[2]).toContain("gehört C3 0.91, F4 0.88, C4 0.62");
+    expect(lines[2]).toContain("erwartet C3 C4 E4");
+    expect(lines[2]).toContain("gespielt C3 C4");
+    expect(lines[2]).toContain("falsch F4");
+  });
+
+  it("names what was taken on trust", () => {
+    expect(lines[3]).toContain("auf Vertrauen C1");
+  });
+});

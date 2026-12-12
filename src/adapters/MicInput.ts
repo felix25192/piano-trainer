@@ -46,6 +46,15 @@ export class MicInput implements NoteInputSource {
   private buffer = new Float32Array(WINDOW);
   private timer: ReturnType<typeof setInterval> | null = null;
   private startedAt = 0;
+  private readonly hears: boolean;
+
+  /**
+   * @param options.hear false to run no pitch detection of its own: for a
+   *   source that only wants the windows, the one that hears both hands.
+   */
+  constructor(options: { hear?: boolean } = {}) {
+    this.hears = options.hear ?? true;
+  }
 
   /** False where the browser cannot record at all. */
   static isSupported(): boolean {
@@ -138,6 +147,7 @@ export class MicInput implements NoteInputSource {
     analyser.getFloatTimeDomainData(this.buffer);
     const at = (performance.now() - this.startedAt) / 1000;
     for (const listener of this.frameListeners) listener(this.buffer, at);
+    if (!this.hears) return;
     const heard = hearing.feed(this.buffer, at);
     if (!heard) return;
 

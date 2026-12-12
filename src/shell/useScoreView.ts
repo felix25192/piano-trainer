@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { NoteMatcher, type MatcherProgress } from "../core/NoteMatcher";
+import { NoteMatcher, type MatcherProgress, type StepContext } from "../core/NoteMatcher";
 import { buildExercise } from "../core/exercises";
 import { exerciseToMusicXml } from "../core/musicxml";
 import type { Hands, Score } from "../core/score";
@@ -344,6 +344,9 @@ export function useScoreView({ selection, active, zoom, autoFit, onFit, resume }
   /** What the engine waits for now — for the strike protocol, never for display. */
   const remaining = useCallback(() => matcherRef.current?.remaining ?? [], []);
 
+  /** Where the engine stands, for the microphone that hears both hands: it judges a strike against the step. */
+  const here = useCallback((): StepContext => matcherRef.current?.here ?? { demanded: [], remaining: [], written: [] }, []);
+
   return {
     hostRef,
     viewportRef,
@@ -355,6 +358,7 @@ export function useScoreView({ selection, active, zoom, autoFit, onFit, resume }
     misses,
     at,
     remaining,
+    here,
     play,
     next,
     seek,

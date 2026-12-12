@@ -1,3 +1,4 @@
+import type { StruckKey } from "./chordHearing";
 import type { Heard, Refusal } from "./hearing";
 import { keyLabel } from "./pitch";
 
@@ -28,7 +29,26 @@ export interface Where {
 /** One line of the log. `at` is in seconds since listening began, like `Heard.struckAt`. */
 export type LogEntry =
   | { kind: "heard"; at: number; heard: Heard; expected: number[]; where: Where | null }
-  | { kind: "key"; at: number; event: KeyEvent };
+  | { kind: "key"; at: number; event: KeyEvent }
+  | ChordEntry;
+
+/**
+ * A strike heard with both hands: every key the model heard struck and how
+ * sure it was, what the step asked for then, and what the judge made of it.
+ */
+export interface ChordEntry {
+  kind: "chord";
+  at: number;
+  keys: StruckKey[];
+  expected: number[];
+  /** Handed to the engine as played. */
+  play: number[];
+  /** Handed to the engine as a misreading. */
+  wrong: number | null;
+  /** Of `play`, what nothing could tell. */
+  unchecked: number[];
+  where: Where | null;
+}
 
 export const REFUSALS: Record<Refusal, string> = {
   "no-pitch": "keine Tonhöhe",
@@ -70,6 +90,11 @@ export function formatLog(entries: LogEntry[], header: string[]): string {
       continue;
     }
 
+    if (entry.kind === "chord") {
+      lines.push(chordLine(t, entry));
+      continue;
+    }
+
     const { heard, expected, where } = entry;
     const verdict = verdictOf(heard, expected);
     const parts = [
@@ -85,4 +110,19 @@ export function formatLog(entries: LogEntry[], header: string[]): string {
     lines.push(parts.filter(Boolean).join("  "));
   }
   return lines.join("\n");
+}
+
+/** One strike of both hands as a line of text. */
+function chordLine(t: string, entry: ChordEntry): string {
+  const keys = (list: number[]) => list.map(keyLabel).join(" ");
+  const parts = [
+    t,
+    entry.where ? `T. ${entry.where.measure}` : "",
+    `gehört ${entry.keys.map((k) => `${keyLabel(k.midi)} ${k.struck.toFixed(2)}`).join(", ")}`,
+    `erwartet ${entry.expected.length ? keys(entry.expected) : "–"}`,
+    entry.play.length ? `gespielt ${keys(entry.play.filter((m) => !entry.unchecked.includes(m)))}` : "nichts davon",
+    entry.unchecked.length ? `auf Vertrauen ${keys(entry.unchecked)}` : "",
+    entry.wrong === null ? "" : `falsch ${keyLabel(entry.wrong)}`,
+  ];
+  return parts.filter(Boolean).join("  ");
 }

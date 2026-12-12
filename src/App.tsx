@@ -113,6 +113,8 @@ export default function App() {
     // with the time they were struck.
     onNote: (note) => (tempo.isActive() ? tempo.noteOn(note) : practice.play(note.midi)),
     expected: practice.remaining,
+    here: practice.here,
+    hands: () => practice.hands,
     where: () => {
       const step = practice.score?.steps[practice.at()];
       return step ? { measure: step.measure, step: step.index } : null;
@@ -187,6 +189,14 @@ export default function App() {
     }
     if (!inputs.mic.on && inputs.midi.devices === null) {
       setRunNotice("Für einen Durchlauf im Tempo zuerst das Mikrofon oder MIDI einschalten.");
+      return;
+    }
+    // The chord input judges each strike against the step the engine stands
+    // on, and in a run the clock moves on instead of the engine.
+    if (inputs.mic.chords) {
+      setRunNotice(
+        "Im Tempo hört das Mikrofon bisher nur eine Hand. Oben eine Hand wählen und das Mikrofon neu einschalten.",
+      );
       return;
     }
     setRunNotice(null);
@@ -330,16 +340,17 @@ export default function App() {
         </p>
       )}
       {/*
-        Both hands sounding together are a chord, and the microphone hears one
-        note at a time for now. Without this the highlight would simply stay
-        put on the first chord, and only the home screen would say why.
+        Which way the microphone hears is chosen when it opens: both hands
+        through the chord model, one through the pitch detector. Switched to
+        both hands while it hears one, the highlight would stay put on the
+        first chord, and nothing else would say why.
       */}
-      {inputs.mic.on && practice.hands === "both" && (
+      {inputs.mic.on && !inputs.mic.chords && practice.hands === "both" && (
         <p className="notice">
-          Das Mikrofon hört bisher einen Ton zur Zeit, also eine Hand. Oben „rechte Hand“ oder
-          „linke Hand“ wählen.
+          Das Mikrofon hört gerade nur eine Hand. Für beide Hände das Mikrofon aus- und wieder einschalten.
         </p>
       )}
+      {inputs.mic.loading && <p className="notice">Das Gehör für beide Hände lädt …</p>}
 
       <ScoreArea
         hostRef={practice.hostRef}

@@ -22,7 +22,8 @@ import type { StepContext } from "./NoteMatcher";
  *   tells a B♭ from a B, only not one octave from the next.
  * - The upper key of an octave cannot be told from the lower key's
  *   overtone, and is taken on trust once the rest of the step is there. So
- *   is a low key whose stand-in is itself asked for.
+ *   is a low key whose stand-in is itself asked for. A step with nothing
+ *   left to check still waits for a strike that sounds like it.
  * - Wrong needs a key at `TELLING` or more, within `NEAR` of a missing key,
  *   not written at this step, not an overtone of anything just asked for or
  *   struck, and not itself asked for or struck within `ECHO`.
@@ -82,7 +83,10 @@ export class ChordJudge {
     const missing = remaining.filter((m) => checkable(m) && !played(m));
     const unchecked = remaining.filter((m) => !checkable(m));
 
-    if (remaining.length > 0 && missing.length === 0) {
+    // Where nothing can be checked, the strike has at least to sound like the step:
+    // one of its keys, or what stands in for one. Not the knock, not a stray.
+    const fits = play.length > 0 || remaining.some((m) => heard.has(m) || STANDS_IN.some((d) => heard.has(m + d)));
+    if (remaining.length > 0 && missing.length === 0 && fits) {
       this.spent.add(strike.id);
       if (strike.closed) this.remember(strike.at, [...heard]);
       return { play: [...play, ...unchecked], wrong: null, unchecked };
