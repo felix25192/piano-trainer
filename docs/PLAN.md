@@ -2974,3 +2974,61 @@ denn jeder davon waere in der App ein falsches "falsch".
 **Die Schwelle ist 0,97.** G3, G4 und G6 sind im selben Lauf mitgerechnet,
 aber erst nach diesem Eintrag gewertet. Bei jeder Schwelle: kein Halbton
 daneben durchgewinkt, in F1 eine Oktave.
+
+## Onsets and Velocities an der zweiten Runde: es hoert den Bass (12.12.2026)
+
+Gewertet bei 0,97, der Schwelle aus dem Abschnitt davor, sonst alles wie
+bei Basic Pitch.
+
+### Die Bassgrenze
+
+G1, jede Taste allein: ab H0 jede mit 1,00, A0 und Ais0 nicht (0,32, 0,57).
+G2, als untere Note der Oktave: ab C1 jede mit 0,99 oder 1,00, H0 0,90.
+**Nach der Regel vom 11.12. liegt die Grenze bei C1**, also praktisch am
+unteren Ende der Tastatur. Basic Pitch kam am selben Klavier nicht unter Cis3.
+
+Wie bei Basic Pitch meldet es zu einer tiefen Taste allein oft die Oktave
+darueber mit, hier mit 1,00 (E1 und E2, G1 und G2, H1 und H2). Eine Oktave zu
+tief gespielt bliebe also auch hier unbemerkt.
+
+### Die drei Aufnahmen
+
+| | Basic Pitch streng | O&V streng | O&V, Regel, Grenze C1 |
+|---|---|---|---|
+| G3 C-Dur parallel | 13/15 | 14/15 | 14/15 |
+| G4 D-Dur Gegenbewegung | 11/15 | 12/15 | 12/15 |
+| G6 Mondschein, T. 1 bis 9 | 96/110 | 103/110 | 105/110 |
+| **zusammen** | **120/140, 86 %** | **129/140, 92 %** | **131/140, 94 %** |
+| ungepruefte Toene | 0 | 0 | 39 von 205 |
+| Halbton daneben durchgewinkt | 0/300 | 0/350 | **0/366** |
+| Oktave daneben durchgewinkt | 1/264 | 1/294 | 8/302 |
+
+Mit einer Grenze bei C1 kostet die Regel keinen Halbton mehr, denn darunter
+spielt kaum ein Stueck. Bei 0,9 und 0,95 waeren es streng 124 und 126 statt
+129 gewesen: Die an F1 und F2 gewaehlte Schwelle ist auch an G die beste.
+
+### Was fehlt
+
+- **Ein tiefes F, das niemand spielt.** Sieben der elf Fehlschlaege sind
+  fremde Toene, und in vieren davon ist es ein F2 oder F3 mit 0,98 bis 1,00,
+  in G3 und G4 mitten in der Tonleiter. Dasselbe F meldet es in G6 dreimal
+  als Anschlag ohne Anlass, in G1 unter A0 und Ais0, in G2 unter C1. Basic Pitch meldete dasselbe F schon in Teil A und F1
+  als "Klopfen" vor dem ersten Ton. Vermutlich klingt am Instrument oder am
+  Notenpult etwas bei etwa 87 und 175 Hz mit. Ungeklaert.
+- **Melodietoene ueber dem Bass**: Gis4 und A4 in Takt 7 mit 0,01 und 0,00,
+  Gis4 in Takt 6 mit 0,85. Dazu Cis2 in Takt 5 mit 0,90.
+
+### Gegen die Ziele
+
+- **95 von 100: knapp nicht erreicht**, 92 streng, 94 mit der Regel.
+- **Ein Halbton daneben geht nie durch: erreicht**, auch mit der Regel.
+- Eine Oktave zu tief im Bass bleibt unbemerkt, bei beiden Modellen.
+
+### Was es kosten wuerde
+
+- **Die Lizenz.** Onsets and Velocities steht unter der GPL-3.0. In der App
+  hiesse das: die App selbst unter der GPL.
+- **Die Rechenzeit ist ungeklaert.** Am Laptop braucht ein Fenster 156 ms auf
+  einem Prozessorkern, also mehr als die 100 ms, in denen das naechste
+  faellig ist. Auf dem iPad ist es nicht gemessen, und dorthin kommt es nur
+  ueber das lokale Netz: Veroeffentlichen darf man es ohne GPL nicht.
