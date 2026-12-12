@@ -2950,3 +2950,27 @@ Zwei Wege, und beide sind Felix' Entscheidung:
 2. **Das Ziel neu fassen**, ausdruecklich und begruendet: etwa beide Haende
    oberhalb einer Bassgrenze, und die App sagt, wo sie nicht prueft. Das
    waere eine Aenderung an "fertig" vom 10.11., keine Auslegung.
+
+## Onsets and Velocities: die Schwelle, gewaehlt an F1 und F2 (12.12.2026)
+
+Felix hat entschieden, zuerst das andere Modell zu messen. Onsets and
+Velocities hoert genauso zu wie Basic Pitch in `beide.html` (`scan-ov.js`:
+ein Fenster alle 100 ms, 250 ms Nachlauf), lokal, weil es unter der GPL steht.
+
+Seine Werte liegen anders als die von Basic Pitch: Unter 0,9 meldet es so viel
+Fremdes, dass die 0,6 von Basic Pitch nicht taugt. Die Schwelle wird deshalb
+**nur an F1 und F2** gewaehlt, streng gewertet: die mit den meisten
+angenommenen Schritten, bei Gleichstand die mit weniger uebrigen Anschlaegen,
+denn jeder davon waere in der App ein falsches "falsch".
+
+| Schwelle | F1 | F2 | zusammen | uebrige Anschlaege |
+|---|---|---|---|---|
+| 0,7 | 11/15 | 137/149 | 148 | 14 |
+| 0,85 | 11/15 | 140/149 | 151 | 10 |
+| 0,9 | 15/15 | 142/149 | 157 | 10 |
+| 0,95 | 15/15 | 141/149 | 156 | 6 |
+| **0,97** | **15/15** | **142/149** | **157** | **4** |
+
+**Die Schwelle ist 0,97.** G3, G4 und G6 sind im selben Lauf mitgerechnet,
+aber erst nach diesem Eintrag gewertet. Bei jeder Schwelle: kein Halbton
+daneben durchgewinkt, in F1 eine Oktave.
