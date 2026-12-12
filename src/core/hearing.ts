@@ -176,7 +176,7 @@ export const MIC_GAIN = 32;
  * the knock as its last strike and its level as the background, exactly as
  * before, so everything after this moment is heard as it would have been.
  */
-const DEAF_AT_START = 0.25;
+export const DEAF_AT_START = 0.25;
 
 export interface HearingOptions extends OnsetOptions {
   /** What the samples are multiplied by first — `MIC_GAIN` for the microphone. */

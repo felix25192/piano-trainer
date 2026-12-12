@@ -76,6 +76,16 @@ export interface MatcherProgress {
   loop: Loop | null;
 }
 
+/** Where the matcher stands, for a source that judges a strike against the step. */
+export interface StepContext {
+  /** What the step asks of the chosen hands, sorted. */
+  demanded: number[];
+  /** Of those, what has not been played yet. */
+  remaining: number[];
+  /** Every key the step writes, both hands, sorted. */
+  written: number[];
+}
+
 export class NoteMatcher {
   private readonly score: Score;
   private readonly minConfidence: number;
@@ -117,6 +127,22 @@ export class NoteMatcher {
     const step = this.currentStep;
     if (!step) return [];
     return this.demanded(step).filter((m) => !this.satisfied.has(m));
+  }
+
+  /**
+   * The step as a source that compares with it needs it: what is asked for,
+   * what is still missing, and every key written here, both hands. A key
+   * struck that the step writes is never a misreading, even when it is not
+   * asked for — the other hand's, or a tie being held.
+   */
+  get here(): StepContext {
+    const step = this.currentStep;
+    if (!step) return { demanded: [], remaining: [], written: [] };
+    return {
+      demanded: this.demanded(step),
+      remaining: this.remaining,
+      written: [...new Set(step.notes.map((n) => n.midi))].sort((a, b) => a - b),
+    };
   }
 
   get progress(): MatcherProgress {

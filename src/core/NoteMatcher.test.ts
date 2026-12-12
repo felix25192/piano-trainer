@@ -588,3 +588,24 @@ describe("loops", () => {
     expect(matcher.passageEnd).toBeNull();
   });
 });
+
+/*
+ * What a source that has to know the step reads: the microphone that hears
+ * both hands decides what a strike meant by comparing it with the step.
+ */
+describe("telling a source where it stands", () => {
+  const score = scoreOf(stepWith(0, 1, [note(64, 1), note(60, 1), note(48, 2)]), stepWith(1, 1, [note(62, 1)]));
+
+  it("tells what the step asks, still lacks, and has written", () => {
+    const matcher = new NoteMatcher(score, { hands: "right" });
+    expect(matcher.here).toEqual({ demanded: [60, 64], remaining: [60, 64], written: [48, 60, 64] });
+    matcher.noteOn(played(60));
+    expect(matcher.here).toEqual({ demanded: [60, 64], remaining: [64], written: [48, 60, 64] });
+  });
+
+  it("asks for nothing at the end", () => {
+    const matcher = new NoteMatcher(score);
+    matcher.seekToStep(2);
+    expect(matcher.here).toEqual({ demanded: [], remaining: [], written: [] });
+  });
+});

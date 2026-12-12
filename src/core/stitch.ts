@@ -24,15 +24,24 @@ export interface Gap {
   samples: number;
 }
 
-export class Stitcher {
+/** What one window adds to what came before. */
+export interface Continued {
+  /** The new samples, oldest first. Silence first where a stretch was never seen. */
+  samples: Float32Array;
+  /** How many of them are that silence; null when the window continued the last exactly. */
+  lost: number | null;
+}
+
+/**
+ * Follows the windows and hands out only what each adds, keeping nothing
+ * but the seam to look for in the next. What listens all session long — the
+ * model that hears both hands — needs the sound as it comes, not all of it.
+ */
+export class Continuation {
   readonly sampleRate: number;
-  private chunks: Float32Array[] = [];
   private total = 0;
   private tail = new Float32Array(0);
   private lastAt: number | null = null;
-  private readonly gapList: Gap[] = [];
-  /** Sample counts against the caller's seconds, about one a second, to line up other records. */
-  private readonly anchorList: Array<[number, number]> = [];
 
   constructor(sampleRate: number) {
     this.sampleRate = sampleRate;
@@ -40,39 +49,72 @@ export class Stitcher {
 
   /**
    * Takes the next window, the newest samples last, and the time it was read
+   * in the caller's seconds. The samples handed out are valid until the next call.
+   */
+  feed(window: Float32Array, at: number): Continued {
+    const lastAt = this.lastAt;
+    this.lastAt = at;
+    if (lastAt === null) return this.added(window, null);
+
+    const expectedNew = Math.max(0, Math.round((at - lastAt) * this.sampleRate));
+    const seam = this.tail;
+    const found = findSeam(window, seam, window.length - seam.length - expectedNew);
+    if (found !== null) return this.added(window.subarray(found + seam.length), null);
+
+    // The end of what was heard is no longer in the window: more time went by
+    // between two looks than one window covers. What lies between is lost.
+    const missing = Math.max(0, expectedNew - window.length);
+    const samples = new Float32Array(missing + window.length);
+    samples.set(window, missing);
+    return this.added(samples, missing);
+  }
+
+  /** How many samples have been handed out so far. */
+  get length(): number {
+    return this.total;
+  }
+
+  private added(samples: Float32Array, lost: number | null): Continued {
+    this.total += samples.length;
+    const keep = Math.min(SEAM, this.tail.length + samples.length);
+    const tail = new Float32Array(keep);
+    const fromNew = Math.min(keep, samples.length);
+    tail.set(this.tail.subarray(this.tail.length - (keep - fromNew)), 0);
+    tail.set(samples.subarray(samples.length - fromNew), keep - fromNew);
+    this.tail = tail;
+    return { samples, lost };
+  }
+}
+
+/** A whole recording: everything the windows held, kept, with its gaps and anchors. */
+export class Stitcher {
+  readonly sampleRate: number;
+  private readonly continuation: Continuation;
+  private chunks: Float32Array[] = [];
+  private readonly gapList: Gap[] = [];
+  /** Sample counts against the caller's seconds, about one a second, to line up other records. */
+  private readonly anchorList: Array<[number, number]> = [];
+
+  constructor(sampleRate: number) {
+    this.sampleRate = sampleRate;
+    this.continuation = new Continuation(sampleRate);
+  }
+
+  /**
+   * Takes the next window, the newest samples last, and the time it was read
    * in the caller's seconds. Returns how many samples it added.
    */
   feed(window: Float32Array, at: number): number {
-    if (this.lastAt === null) {
-      this.append(window);
-      this.mark(at);
-      return window.length;
-    }
-
-    const expectedNew = Math.max(0, Math.round((at - this.lastAt) * this.sampleRate));
-    const seam = this.tail;
-    const found = findSeam(window, seam, window.length - seam.length - expectedNew);
-
-    let added: number;
-    if (found !== null) {
-      added = window.length - (found + seam.length);
-      if (added > 0) this.append(window.subarray(found + seam.length));
-    } else {
-      // The end of the recording is no longer in the window: more time went by
-      // between two looks than one window covers. What lies between is lost.
-      const missing = Math.max(0, expectedNew - window.length);
-      this.gapList.push({ at: this.total, samples: missing });
-      if (missing > 0) this.append(new Float32Array(missing));
-      this.append(window);
-      added = missing + window.length;
-    }
-
+    const before = this.continuation.length;
+    const { samples, lost } = this.continuation.feed(window, at);
+    if (lost !== null) this.gapList.push({ at: before, samples: lost });
+    if (samples.length > 0) this.chunks.push(samples.slice());
     this.mark(at);
-    return added;
+    return samples.length;
   }
 
   get length(): number {
-    return this.total;
+    return this.continuation.length;
   }
 
   get gaps(): readonly Gap[] {
@@ -85,7 +127,7 @@ export class Stitcher {
 
   /** The whole recording as one buffer. */
   samples(): Float32Array {
-    const all = new Float32Array(this.total);
+    const all = new Float32Array(this.length);
     let offset = 0;
     for (const chunk of this.chunks) {
       all.set(chunk, offset);
@@ -94,27 +136,9 @@ export class Stitcher {
     return all;
   }
 
-  private append(samples: Float32Array): void {
-    this.chunks.push(samples.slice());
-    this.total += samples.length;
-
-    const keep = Math.min(SEAM, this.total);
-    const tail = new Float32Array(keep);
-    // The newest samples may span the last few chunks when the new ones are few.
-    let need = keep;
-    for (let c = this.chunks.length - 1; c >= 0 && need > 0; c--) {
-      const chunk = this.chunks[c];
-      const take = Math.min(need, chunk.length);
-      tail.set(chunk.subarray(chunk.length - take), need - take);
-      need -= take;
-    }
-    this.tail = tail;
-  }
-
   private mark(at: number): void {
-    this.lastAt = at;
     const last = this.anchorList[this.anchorList.length - 1];
-    if (!last || at - last[1] >= 1) this.anchorList.push([this.total, at]);
+    if (!last || at - last[1] >= 1) this.anchorList.push([this.length, at]);
   }
 }
 

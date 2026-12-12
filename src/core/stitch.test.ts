@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Stitcher } from "./stitch";
+import { Continuation, Stitcher } from "./stitch";
 import { encodeWav } from "./wav";
 
 const RATE = 48000;
@@ -73,6 +73,50 @@ describe("putting the windows back together", () => {
     expect(stitcher.anchors.length).toBe(3);
     const [samples, at] = stitcher.anchors[1];
     expect(samples / RATE).toBeCloseTo(at, 2);
+  });
+});
+
+describe("following the windows without keeping them", () => {
+  /** Plays a signal into a continuation; returns everything it handed out, in order. */
+  function follow(signal: Float32Array, hops: number[]) {
+    const continuation = new Continuation(RATE);
+    const parts: Float32Array[] = [];
+    let end = WINDOW;
+    parts.push(continuation.feed(signal.slice(0, WINDOW), end / RATE).samples.slice());
+    for (const hop of hops) {
+      end += hop;
+      parts.push(continuation.feed(signal.slice(end - WINDOW, end), end / RATE).samples.slice());
+    }
+    const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) {
+      all.set(p, at);
+      at += p.length;
+    }
+    return { all, end, continuation };
+  }
+
+  it("hands out every new sample exactly once", () => {
+    const hops = [480, 0, 128, 1200, 3000, 17, 480];
+    const signal = noise(WINDOW + hops.reduce((a, b) => a + b, 0));
+    const { all, end, continuation } = follow(signal, hops);
+    expect(all).toEqual(signal.slice(0, end));
+    expect(continuation.length).toBe(end);
+  });
+
+  it("hands out silence for a stretch it never saw, and says how much", () => {
+    const signal = noise(WINDOW + 480 + 5000 + 480);
+    const continuation = new Continuation(RATE);
+    let end = WINDOW;
+    continuation.feed(signal.slice(0, end), end / RATE);
+    end += 480;
+    continuation.feed(signal.slice(end - WINDOW, end), end / RATE);
+    end += 5000;
+    const late = continuation.feed(signal.slice(end - WINDOW, end), end / RATE);
+    expect(late.lost).toBe(5000 - WINDOW);
+    expect(late.samples.length).toBe(5000);
+    expect(Array.from(late.samples.subarray(0, 5000 - WINDOW)).every((s) => s === 0)).toBe(true);
+    expect(late.samples.subarray(5000 - WINDOW)).toEqual(signal.slice(end - WINDOW, end));
   });
 });
 
