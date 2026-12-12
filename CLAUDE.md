@@ -407,7 +407,14 @@ and both hands through the microphone.
   and no octave through. Its input level hardly matters to it. But it was
   asked at strike times taken from the known scale, and the loop that would
   trigger it in the app never noticed that F; what triggers it is now the
-  open question, see `docs/PLAN.md`. Two hands are untested. Basic Pitch
+  open question, see `docs/PLAN.md`. Both hands at the same piano
+  (11. and 12.12.2026): neither model reaches the 95 of 100 fixed
+  beforehand. Basic Pitch does not hear the bass below about C♯3 at the
+  iPad and accepts 120 of 140 steps; Onsets and Velocities hears it down to
+  C1 and accepts 129 (131 with the overtone rule), never a semitone off.
+  Most of what it gets wrong is a low F nobody played, reported with near
+  certainty and not yet explained. It takes 156 ms a window on one laptop
+  core and is unmeasured on the iPad. Basic Pitch
   is timed on the iPad (11.12.2026): 24 ms a strike over WebGPU, exact, the
   page blocked at most 9 ms, so about 275 ms from strike to answer. WebGL and
   WebAssembly report "WEICHT AB" there, both by the same ±0.564, which looks
