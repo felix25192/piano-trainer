@@ -2885,3 +2885,68 @@ und Ziele vorher fest:
 
 Gewertet wird mit `beide.html` wie in F1 und F2, ohne Anheben des Basses.
 Aendert sich daran vor der Auswertung etwas, steht es hier mit Grund.
+
+## Zweite Runde: das Ziel ist nicht erreicht (12.12.2026)
+
+Felix hat G1 bis G4 und G6 aufgenommen, am selben Klavier, das iPad auf dem
+Notenpult. G5, die absichtlichen Fehler, hat er ausgelassen: zu verkopft. G2
+endet bei E2 statt E3. Gewertet wie am 11.12. festgelegt, mit
+`lab/local/testrunde/grenze.html` und `beide.html`, ohne Anheben des Basses.
+
+### Die Bassgrenze am eigenen Klavier
+
+G1, jede Taste allein: A0 bis H1 hoert Basic Pitch nie (0,13 bis 0,27), ab
+C2 jede (0,61 bis 0,93), mit einer Ausnahme: C3 kommt auf 0,50. G2, die
+untere Note der Oktave: bis D2 nicht (D2 0,59), Dis2 und E2 ja (0,71, 0,70).
+
+**Nach der Regel vom 11.12. liegt die Grenze bei Cis3**, weil sie jede Taste
+darueber verlangt und C3 einmal 0,50 hatte. Ohne diesen einen Anschlag laege
+sie bei Dis2. Beide sind unten gerechnet, die Regel gilt.
+
+Ein Befund nebenbei: Eine tiefe Taste allein meldet das Modell oft als die
+Oktave darueber. Ais1 allein wird zu Ais2 mit 0,81, A1 zu A2 mit 0,59, Fis1
+zu Fis2 mit 0,76. Eine Oktave zu tief gespielt ginge im Bass also durch.
+
+### Die drei Aufnahmen
+
+Bei 0,6, angenommen heisst ganz richtig oder ungeprueft und nichts Fremdes.
+"Durchgewinkt" ist die Frage vom Pruefstand: Haette die Note anders
+gelautet, einen Halbton oder eine Oktave daneben, haette die App trotzdem
+richtig gesagt? Das ersetzt G5 nicht, es ist dieselbe Rechnung wie am 22.10.
+
+| | streng | Regel, Grenze Cis3 | Grenze Dis2 |
+|---|---|---|---|
+| G3 C-Dur parallel | 13/15 | 14/15 | 13/15 |
+| G4 D-Dur Gegenbewegung | 11/15 | 11/15 | 11/15 |
+| G6 Mondschein, T. 1 bis 9 | 96/110 | 105/110 | 104/110 |
+| **zusammen** | **120/140, 86 %** | **130/140, 93 %** | **128/140, 91 %** |
+| ungepruefte Toene | 0 | 56 von 205 | 51 von 205 |
+| Halbton daneben durchgewinkt | **0/300** | 35/368 | 16/354 |
+| Oktave daneben durchgewinkt | 1/264 | 72/298 | 17/292 |
+
+### Gegen die Ziele
+
+- **95 von 100 angenommen: nicht erreicht**, mit der Regel 93, streng 86.
+- **Ein Halbton daneben geht nie durch:** streng ja, 0 von 300. Mit der
+  Regel nicht: 35 von 368. Was die App nicht prueft, kann sie auch nicht
+  als falsch erkennen. Ein Halbtonfehler im tiefen Bass ginge durch.
+
+Die Regel vom 11.12. kauft also Annahme mit Ehrlichkeit, und erreicht die 95
+trotzdem nicht. G4 zeigt, warum: Dort hat der Bass keine Schuld. Es fehlen G4
+mit 0,50 und zweimal E3 mit 0,43 und 0,56, Toene mitten im Klavier, die im
+Zusammenklang mit der anderen Hand knapp unter der Schwelle bleiben.
+
+### Was bleibt
+
+**Mit Basic Pitch am iPad hoert die App beide Haende zu etwa 86 bis 93 von
+100**, je nachdem, was sie zu pruefen verzichtet. Einen Halbton daneben
+laesst sie streng gewertet nie durch. Den tiefen Bass hoert sie nicht.
+
+Zwei Wege, und beide sind Felix' Entscheidung:
+
+1. **Ein anderes Modell messen.** Onsets and Velocities an denselben
+   Aufnahmen, lokal. Hoert es den Bass und die knappen Toene in der Mitte,
+   kommt die GPL-Frage zurueck.
+2. **Das Ziel neu fassen**, ausdruecklich und begruendet: etwa beide Haende
+   oberhalb einer Bassgrenze, und die App sagt, wo sie nicht prueft. Das
+   waere eine Aenderung an "fertig" vom 10.11., keine Auslegung.
